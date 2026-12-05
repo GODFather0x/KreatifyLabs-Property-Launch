@@ -48,9 +48,12 @@ export default function Journey() {
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches || Boolean(connection?.saveData);
     let frame = 0;
 
+    // Phones and small windows get a lighter 360p encode; larger screens get 540p.
+    const small = window.matchMedia("(max-width: 899px), (pointer: coarse)").matches;
     const warm = (index: number) => {
       const video = videos[index];
-      if (!video || still || video.preload === "auto") return;
+      if (!video || still || video.src) return;
+      video.src = `${video.dataset.src}${small ? "-s" : ""}.mp4`;
       video.preload = "auto";
       video.load();
     };
@@ -104,7 +107,7 @@ export default function Journey() {
           <div key={clip.id} data-layer className="absolute inset-0" style={{ opacity: i === 0 ? 1 : 0 }}>
             <video
               className="h-full w-full object-cover"
-              src={`/film/${clip.id}.mp4`}
+              data-src={`/film/${clip.id}`}
               poster={`/film/${clip.id}.webp`}
               muted
               playsInline

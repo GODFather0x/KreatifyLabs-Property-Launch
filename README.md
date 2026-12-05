@@ -80,7 +80,7 @@ No environment variables are needed.
 
 Checked on 5 December 2026 with Playwright in headless Chromium at 390 px and 1440 px: the full flow (filter, move floors by keyboard, step button and click, select a home, fail validation, submit, receive a reference, reopen from a deep link, sold-home redirect) passes with no console errors. Scrolling scrubs each film as expected. No horizontal scroll at 360, 375, 768, 1024, 1280 or 1920 px. All text is readable with JavaScript off.
 
-Lighthouse has not been re-run on this film-led version. The films total about 9.6 MB and load one at a time as their section approaches, never on first paint. Not tested: Safari, Firefox, real phones, frame rate and seek smoothness on real devices.
+Lighthouse 13 lab runs against the local production build (headless Chromium, software rendering): desktop performance 97, mobile 65 (4x CPU throttle; first paint 1.0 s, blocking time 620 ms; the largest paint is scored at 4.9 s because the opening floor counter is the largest element until the curtain lifts). Accessibility, best practices and SEO score 100 on both. The 3D model loads only once the visitor scrolls toward the picker, which is what keeps first load light. The films total about 9.6 MB at 540p for larger screens and about half that at 360p for phones, and they load one at a time as their section approaches, never on first paint. Not tested: Safari, Firefox, real phones, frame rate and seek smoothness on real devices.
 
 ## Screenshots
 

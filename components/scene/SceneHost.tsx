@@ -15,7 +15,7 @@ function canRun3D(): boolean {
 }
 
 /**
- * Loads the WebGL scene after the page is usable. People who ask for reduced motion or data saving,
+ * Loads the WebGL scene once the visitor scrolls toward the picker. People who ask for reduced motion or data saving,
  * and browsers without WebGL 2, keep the drawn poster instead.
  */
 export default function SceneHost() {
@@ -29,15 +29,24 @@ export default function SceneHost() {
         if (!cancelled) setScene(() => module.default);
       });
     };
+    // The model is only seen in the picker, so three.js waits until the visitor is on the way there.
+    // A deep link to a floor or home, or a restored scroll position, starts it straight away.
+    const near = () => window.scrollY > window.innerHeight * 2 || /[?&](floor|home)=/.test(window.location.search) || window.location.hash === "#homes";
+    const onScroll = () => {
+      if (!near()) return;
+      window.removeEventListener("scroll", onScroll);
+      start();
+    };
     const idle = () => {
-      if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(start, { timeout: 1500 });
-      else setTimeout(start, 300);
+      if (near()) start();
+      else window.addEventListener("scroll", onScroll, { passive: true });
     };
     if (document.readyState === "complete") idle();
     else window.addEventListener("load", idle, { once: true });
     return () => {
       cancelled = true;
       window.removeEventListener("load", idle);
+      window.removeEventListener("scroll", onScroll);
     };
   }, []);
 
