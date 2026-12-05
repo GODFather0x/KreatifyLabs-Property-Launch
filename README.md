@@ -16,7 +16,9 @@ The one interaction that sells it: the tower is the control. Drag up the elevati
 
 ## Features
 
-- Film-led story: one sticky stage of photoreal film. Native scroll scrubs each clip forwards and backwards (approach across the water, rise up the facade, the roof garden) and crossfades to the next, with large type over it.
+- Film-led story: one sticky stage of photoreal film. Native scroll scrubs each clip forwards and backwards (approach across the water, the arcade on the quay, the rise up the facade, the roof garden) and crossfades to the next, with large type over it.
+- Opening sequence: a floor counter runs up the building and a curtain lifts off the film. Once per session, skippable, never under reduced motion.
+- Sound: an ambient loop behind a toggle in the header, off by default.
 - Open any floor: below the film the tower appears as a white architectural model. Pick a floor and the storeys above lift away, showing that floor's homes as blocks coloured by availability. Click a home in the model or in the list.
 - Lift readout: a floor counter follows the scroll and the picker.
 - Filters for bedrooms and "available only" update the tower slider, the model and the list together.
@@ -69,31 +71,35 @@ No environment variables are needed.
 | `components/scene/SceneHost.tsx` | Decides whether the scene runs and loads it after first paint |
 | `components/Director.tsx` | Turns scroll into the page stage and the lift readout |
 | `components/Journey.tsx` | Film stage: scroll-scrubbed clips, crossfades and story text |
+| `components/Intro.tsx` | Opening sequence (GSAP timeline) |
+| `components/Sound.tsx` | Ambient sound toggle |
+| `components/RevealHeading.tsx` | Section headings revealed with React Bits SplitText |
 | `tools/build_models.py` | Blender script that generates the GLB models |
 
 ## Measured results
 
 Checked on 5 December 2026 with Playwright in headless Chromium at 390 px and 1440 px: the full flow (filter, move floors by keyboard, step button and click, select a home, fail validation, submit, receive a reference, reopen from a deep link, sold-home redirect) passes with no console errors. Scrolling scrubs each film as expected. No horizontal scroll at 360, 375, 768, 1024, 1280 or 1920 px. All text is readable with JavaScript off.
 
-Lighthouse has not been re-run on this film-led version. The films total about 6 MB and load one at a time as their section approaches, never on first paint. Not tested: Safari, Firefox, real phones, frame rate and seek smoothness on real devices.
+Lighthouse has not been re-run on this film-led version. The films total about 9.6 MB and load one at a time as their section approaches, never on first paint. Not tested: Safari, Firefox, real phones, frame rate and seek smoothness on real devices.
 
 ## Screenshots
 
 | Desktop | Mobile |
 | --- | --- |
 | ![Hero](docs/screenshots/desktop-hero.jpg) | ![Hero on a phone](docs/screenshots/mobile-hero.jpg) |
-| ![Facade film](docs/screenshots/desktop-story.jpg) | ![Picker on a phone](docs/screenshots/mobile-picker.jpg) |
+| ![Arcade film](docs/screenshots/desktop-arcade.jpg) | ![Picker on a phone](docs/screenshots/mobile-picker.jpg) |
 | ![Roof garden film](docs/screenshots/desktop-garden.jpg) | |
 | ![Floor picker with the white model](docs/screenshots/desktop-picker.jpg) | |
 | ![Interiors](docs/screenshots/desktop-interiors.jpg) | |
 
 ## Assets and licences
 
-- Films (`public/film`): three clips generated for this project with Google Gemini video generation on 5 December 2026, re-encoded with every frame as a keyframe so they can be scrubbed by scroll. The roof garden clip is trimmed to its first 2.7 seconds. They show a fictional building and are labelled as visualisations in the site footer.
-- Interior and roof garden pictures (`public/images`): generated for this project with Google Gemini image generation on 5 December 2026, labelled the same way.
+- Films (`public/film`): four clips generated for this project with Google Gemini video generation on 5 December 2026, re-encoded with every frame as a keyframe so they can be scrubbed by scroll. They show a fictional building and are labelled as visualisations in the site footer.
+- Interior pictures (`public/images/living.webp`, `kitchen.webp`): generated for this project with Google Gemini image generation on 5 December 2026, labelled the same way. `garden.webp` is a frame from the roof garden film.
+- Ambient sound (`public/audio/ambient.m4a`): an original loop composed in code for this project. It is off until the visitor turns it on.
 - 3D model parts (`public/models`): built for this project by `tools/build_models.py` with Blender. No downloaded models or textures.
 - Floor plan, map and icon: drawn in SVG in this repository.
 - Fonts: Bricolage Grotesque and Newsreader, both under the SIL Open Font License 1.1, self-hosted through the `@fontsource-variable` packages.
-- `components/SplitText.tsx`: adapted from React Bits (reactbits.dev), MIT with the Commons Clause. Kept in the repository; the current page does not use it.
+- `components/SplitText.tsx`: adapted from React Bits (reactbits.dev), MIT with the Commons Clause. Used for the section headings. One change from upstream is noted at the top of the file.
 - three.js, React Three Fiber, drei, GSAP, Lenis, Zod, Next.js, React and Tailwind CSS under their own licences (MIT, and the standard GSAP licence).
 - Code in this repository: MIT, see `LICENSE`.

@@ -18,6 +18,7 @@ import Elevation from "./Elevation";
 import FloorPlan from "./FloorPlan";
 import StatusMark from "./StatusMark";
 import EnquiryDialog from "./EnquiryDialog";
+import RevealHeading from "./RevealHeading";
 
 const BED_OPTIONS: { value: BedFilter; label: string; name: string }[] = [
   { value: "all", label: "All", name: "homes" },
@@ -92,9 +93,7 @@ export default function Residences() {
     <section id="homes" aria-labelledby="homes-title" className="relative z-10 pb-[var(--section)] pt-[52svh] md:pt-[16svh]">
       <div className="container">
         <div className="picker-panel p-5 sm:p-7" data-ui>
-          <h2 id="homes-title" className="text-[length:var(--text-2xl)] leading-[1.04]">
-            Open any floor
-          </h2>
+          <RevealHeading id="homes-title" text="Open any floor" className="text-[length:var(--text-2xl)] leading-[1.04]" />
           <p className="mt-3 text-muted">
             Pick a floor and the tower lifts apart to show its homes. Tap a home in the building or in the list.
           </p>

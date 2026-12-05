@@ -2,6 +2,9 @@ import SmoothScroll from "@/components/SmoothScroll";
 import Director from "@/components/Director";
 import SceneHost from "@/components/scene/SceneHost";
 import Journey from "@/components/Journey";
+import Intro from "@/components/Intro";
+import Sound from "@/components/Sound";
+import RevealHeading from "@/components/RevealHeading";
 import Residences from "@/components/Residences";
 import { TOWER } from "@/lib/tower";
 
@@ -36,10 +39,11 @@ export default function Home() {
         Skip to content
       </a>
 
+      <Intro />
       <SceneHost />
       {/* Without JavaScript the film stage becomes a plain page: one still, then every text block in order. */}
       <noscript>
-        <style>{`#journey{height:auto!important}#journey>div{position:static;height:auto;padding-block:6rem 3rem}#journey [data-layer]:not(:first-child){display:none}.film-text{position:relative!important;inset:auto!important;opacity:1!important;transform:none!important;padding-block:2rem}.hero-line>span,.rise{animation:none!important}`}</style>
+        <style>{`#journey{height:auto!important}#journey>div{position:static;height:auto;padding-block:6rem 3rem}#journey [data-layer]:not(:first-child){display:none}.film-text{position:relative!important;inset:auto!important;opacity:1!important;transform:none!important;padding-block:2rem}.hero-line>span,.rise{animation:none!important}.intro{display:none}`}</style>
       </noscript>
 
       <header className="site-header sky-zone" data-ui>
@@ -58,9 +62,12 @@ export default function Home() {
               Nearby
             </a>
           </nav>
-          <a href="#homes" className="btn btn-primary !min-h-11 !py-2">
-            Choose a floor
-          </a>
+          <div className="flex items-center gap-2">
+            <Sound />
+            <a href="#homes" className="btn btn-primary !min-h-11 !py-2">
+              Choose a floor
+            </a>
+          </div>
         </div>
       </header>
 
@@ -79,7 +86,7 @@ export default function Home() {
 
         <Residences />
 
-        <div className="bg-bg">
+        <div className="after-film bg-bg">
           <section id="included" aria-labelledby="included-title" className="defer-paint border-t border-line py-[var(--section)]">
             <div className="container mb-14 grid gap-4 sm:grid-cols-[minmax(0,5fr)_minmax(0,3fr)_minmax(0,4fr)]">
               {VIEWS.map((view) => (
@@ -98,9 +105,7 @@ export default function Home() {
               ))}
             </div>
             <div className="container grid gap-10 md:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] md:gap-16">
-              <h2 id="included-title" className="text-[length:var(--text-2xl)] leading-[1.04]">
-                What every home comes with
-              </h2>
+              <RevealHeading id="included-title" text="What every home comes with" className="text-[length:var(--text-2xl)] leading-[1.04]" />
               <dl className="grid gap-x-10 sm:grid-cols-2">
                 {INCLUDED.map((item) => (
                   <div key={item.term} className="border-t border-line py-5">
@@ -140,9 +145,7 @@ export default function Home() {
                 </g>
               </svg>
               <div>
-                <h2 id="nearby-title" className="text-[length:var(--text-2xl)] leading-[1.04]">
-                  Ten minutes on foot covers most days
-                </h2>
+                <RevealHeading id="nearby-title" text="Ten minutes on foot covers most days" className="text-[length:var(--text-2xl)] leading-[1.04]" />
                 <ul className="mt-6">
                   {NEARBY.map((item) => (
                     <li key={item.place} className="ui flex items-baseline justify-between gap-6 border-t border-line py-4">

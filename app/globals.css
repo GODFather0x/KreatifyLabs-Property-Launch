@@ -666,3 +666,51 @@ dialog.sheet[open] {
     scroll-behavior: auto !important;
   }
 }
+
+/* ---------- Opening, sound and section joins ---------- */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: start;
+  padding: clamp(1.25rem, 4vw, 3.5rem);
+  background: var(--bg);
+  color: var(--text);
+}
+.intro-count {
+  align-self: end;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(7rem, 30vw, 22rem);
+  line-height: 0.82;
+  letter-spacing: -0.05em;
+}
+.sound-btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+@keyframes sound {
+  0%,
+  100% {
+    transform: scaleY(0.45);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+.sound-bar {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sound 900ms ease-in-out infinite;
+}
+/* The sections after the model slide over it with a rounded leading edge. */
+.after-film {
+  position: relative;
+  border-radius: 2rem 2rem 0 0;
+  box-shadow: 0 -30px 60px rgb(0 0 0 / 0.35);
+}
+.after-film > section:first-child {
+  border-top: 0;
+}

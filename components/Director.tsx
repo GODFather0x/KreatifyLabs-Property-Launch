@@ -34,7 +34,7 @@ export default function Director() {
       scene.active = picker;
       root.dataset.stage = h.bottom <= vh * 0.6 ? "after" : picker ? "picker" : progress < 0.06 ? "hero" : "story";
       root.classList.toggle("past-hero", window.scrollY > 40);
-      const storyFloor = Math.round(1 + clamp((progress - 0.36) / 0.6) * (TOWER.floors - 1));
+      const storyFloor = Math.round(1 + clamp((progress - 0.5) / 0.46) * (TOWER.floors - 1));
       const floor = picker ? scene.floor : storyFloor;
       const label = floor <= 1 ? "G" : String(floor);
       if (lift && label !== lastFloor) {

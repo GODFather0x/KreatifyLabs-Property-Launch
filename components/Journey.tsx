@@ -4,8 +4,9 @@ import { useEffect, useRef } from "react";
 import { ALL_UNITS, TOWER } from "@/lib/tower";
 
 const CLIPS = [
+  { id: "approach", title: "", body: "", floors: "" },
   {
-    id: "approach",
+    id: "arcade",
     title: "It starts at the water",
     body: "A public arcade runs the length of the quay, with a café, a bike workshop and the residents' lobby behind it.",
     floors: "Ground floor",
@@ -42,6 +43,7 @@ export default function Journey() {
     const layers = Array.from(section.querySelectorAll<HTMLElement>("[data-layer]"));
     const beats = Array.from(section.querySelectorAll<HTMLElement>("[data-beat]"));
     const hero = section.querySelector<HTMLElement>("[data-hero]");
+    const dip = section.querySelector<HTMLElement>("[data-dip]");
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches || Boolean(connection?.saveData);
     let frame = 0;
@@ -72,12 +74,12 @@ export default function Journey() {
         const wanted = clamp(within / 0.92) * Math.max(0, video.duration - 0.05);
         if (Math.abs(video.currentTime - wanted) > 0.02) video.currentTime = wanted;
       }
-      const heroOn = index === 0 && within < 0.32;
-      if (hero) hero.dataset.on = String(heroOn);
-      beats.forEach((beat, i) => {
-        const on = i === index && within < 0.9 && !(i === 0 && within < 0.4);
-        beat.dataset.on = String(on);
+      if (hero) hero.dataset.on = String(index === 0 && within < 0.72);
+      beats.forEach((beat) => {
+        beat.dataset.on = String(Number(beat.dataset.beat) === index && within < 0.9);
       });
+      // The stage dips to black over the last stretch so the cut to the model is soft.
+      if (dip) dip.style.opacity = String(clamp((total / CLIPS.length - 0.955) / 0.045));
     };
     const queue = () => {
       if (!frame) frame = requestAnimationFrame(render);
@@ -96,7 +98,7 @@ export default function Journey() {
   }, []);
 
   return (
-    <section ref={root} id="journey" aria-labelledby="journey-title" className="relative" style={{ height: `${CLIPS.length * 240}svh` }}>
+    <section ref={root} id="journey" aria-labelledby="journey-title" className="relative" style={{ height: `${CLIPS.length * 220}svh` }}>
       <div className="sticky top-0 h-[100svh] overflow-hidden bg-bg">
         {CLIPS.map((clip, i) => (
           <div key={clip.id} data-layer className="absolute inset-0" style={{ opacity: i === 0 ? 1 : 0 }}>
@@ -141,14 +143,17 @@ export default function Journey() {
         </div>
 
         <ol id="building" className="list-none">
-          {CLIPS.map((clip) => (
-            <li key={clip.id} data-beat data-on="false" className="film-text container absolute inset-x-0 bottom-[11svh] md:bottom-[14svh]">
+          {CLIPS.map((clip, i) =>
+            clip.title ? (
+            <li key={clip.id} data-beat={i} data-on="false" className="film-text container absolute inset-x-0 bottom-[11svh] md:bottom-[14svh]">
               <h2 className="max-w-[12ch] text-[length:var(--text-hero)] leading-[0.98] tracking-[-0.03em]">{clip.title}</h2>
               <p className="mt-5 max-w-[30rem] text-[length:var(--text-lg)] leading-[1.45]">{clip.body}</p>
               <p className="ui nums mt-4 text-[length:var(--text-sm)] font-semibold text-accent-text">{clip.floors}</p>
             </li>
-          ))}
+            ) : null,
+          )}
         </ol>
+        <div data-dip className="pointer-events-none absolute inset-0 bg-bg" style={{ opacity: 0 }} />
       </div>
     </section>
   );

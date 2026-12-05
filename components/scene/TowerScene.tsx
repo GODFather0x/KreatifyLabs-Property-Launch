@@ -39,7 +39,7 @@ function Studio({ shadows }: { shadows: boolean }) {
 /* ---------- Tower ---------- */
 
 const MODEL_WHITE = new THREE.MeshStandardMaterial({ color: "#eeebe4", roughness: 0.82 });
-const MODEL_GLASS = new THREE.MeshStandardMaterial({ color: "#c3cdcd", roughness: 0.22, metalness: 0.15, envMapIntensity: 0.9 });
+const MODEL_GLASS = new THREE.MeshStandardMaterial({ color: "#7f8e8f", roughness: 0.18, metalness: 0.35, envMapIntensity: 1.1 });
 const MODEL_CLEAR = new THREE.MeshStandardMaterial({ color: "#dfe7e7", roughness: 0.1, transparent: true, opacity: 0.35 });
 
 const MODELS = {
