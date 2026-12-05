@@ -31,11 +31,10 @@ export default function Director() {
       const picker = h.top < vh * 0.55 && h.bottom > vh * 0.25;
       scene.progress = progress;
       scene.mode = picker ? "picker" : "story";
-      scene.active = h.bottom > 0;
-      root.dataset.tone = progress > 0.6 || h.top < vh ? "dusk" : "day";
+      scene.active = picker;
       root.dataset.stage = h.bottom <= vh * 0.6 ? "after" : picker ? "picker" : progress < 0.06 ? "hero" : "story";
       root.classList.toggle("past-hero", window.scrollY > 40);
-      const storyFloor = Math.round(1 + clamp((progress - 0.18) / 0.82) * (TOWER.floors - 1));
+      const storyFloor = Math.round(1 + clamp((progress - 0.36) / 0.6) * (TOWER.floors - 1));
       const floor = picker ? scene.floor : storyFloor;
       const label = floor <= 1 ? "G" : String(floor);
       if (lift && label !== lastFloor) {

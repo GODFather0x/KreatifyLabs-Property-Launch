@@ -18,7 +18,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" data-tone="day" data-stage="hero">
+    <html lang="en" data-tone="dusk" data-stage="hero">
       <body>{children}</body>
     </html>
   );

@@ -51,7 +51,8 @@
   --text-lg: 1.25rem;
   --text-xl: 1.625rem;
   --text-2xl: clamp(2rem, 1.3rem + 2.6vw, 3.25rem);
-  --text-display: clamp(2.75rem, 1.2rem + 6vw, 6rem);
+  --text-hero: clamp(2.5rem, 1.2rem + 5vw, 5rem);
+  --text-display: clamp(3rem, 1rem + 7.4vw, 7.25rem);
 
   --radius-sm: 6px;
   --radius-md: 10px;
@@ -223,8 +224,28 @@ html[data-tone="dusk"] .poster-dusk {
 .scene-layer canvas {
   display: block;
 }
-.scene-on .scene-layer {
+html[data-stage="picker"].scene-on .scene-layer {
   opacity: 1;
+}
+.scene-layer {
+  background: radial-gradient(60% 55% at 68% 50%, #33403c 0%, var(--bg) 100%);
+}
+
+/* Film stage */
+.film-shade {
+  background:
+    linear-gradient(180deg, rgb(6 9 9 / 0.5) 0%, transparent 22%),
+    linear-gradient(0deg, rgb(6 9 9 / 0.9) 0%, rgb(6 9 9 / 0.45) 38%, transparent 66%);
+}
+.film-text {
+  transition:
+    opacity 600ms ease,
+    transform 900ms var(--ease-out);
+}
+.film-text[data-on="false"] {
+  opacity: 0;
+  transform: translateY(28px);
+  pointer-events: none;
 }
 .scene-on .poster {
   opacity: 0;
@@ -448,6 +469,10 @@ html:not([data-stage]) .lift {
   .lift-readout strong {
     font-size: 2rem;
   }
+  /* The picker shows its own floor heading on small screens, so the readout steps aside. */
+  html[data-stage="picker"] .lift {
+    opacity: 0;
+  }
 }
 
 /* ---------- Form fields ---------- */
@@ -540,6 +565,16 @@ dialog.sheet[open] {
   display: grid;
   grid-template-columns: 76px minmax(0, 1fr);
   gap: 1rem 1.25rem;
+}
+/* On narrow screens the list takes the full width under the tower slider and floor heading. */
+@media (max-width: 639px) {
+  .picker-grid > :first-child {
+    grid-row: auto;
+    height: 9.5rem;
+  }
+  .picker-grid > :last-child {
+    grid-column: 1 / -1;
+  }
 }
 
 .seg {

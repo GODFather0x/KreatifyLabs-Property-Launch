@@ -16,19 +16,19 @@ The one interaction that sells it: the tower is the control. Drag up the elevati
 
 ## Features
 
-- One continuous camera move: a real-time 3D tower (three.js through React Three Fiber) sits behind the whole page. Native scroll drives the camera from the water to the roof garden while the light goes from morning to dusk and the windows come on.
-- Open any floor: pick a floor and the storeys above lift away. The homes on that floor appear as blocks coloured by availability. Click a home in the building or in the list.
-- Lift indicator: a floor readout follows the scroll and the picker, so you always know where you are in the building.
-- Filters for bedrooms and "available only" update the tower slider, the 3D floor and the list together.
+- Film-led story: one sticky stage of photoreal film. Native scroll scrubs each clip forwards and backwards (approach across the water, rise up the facade, the roof garden) and crossfades to the next, with large type over it.
+- Open any floor: below the film the tower appears as a white architectural model. Pick a floor and the storeys above lift away, showing that floor's homes as blocks coloured by availability. Click a home in the model or in the list.
+- Lift readout: a floor counter follows the scroll and the picker.
+- Filters for bedrooms and "available only" update the tower slider, the model and the list together.
 - Three availability states shown by colour, shape and word: available, reserved, sold.
 - Enquiry flow validated in the browser and on the server, returning a reference from `POST /api/enquiries`. Reserved homes become a waiting list request. Sold homes point to the nearest available home of the same size.
 - Linkable state: `/?floor=23&home=2302&beds=2`.
-- Scroll is never taken over. Reduced motion, data saver and browsers without WebGL 2 get a drawn poster and a 2D floor plan with the same content and flow. Every section is in the DOM and readable with JavaScript off.
+- Scroll is never taken over. Reduced motion and data saver keep the film as stills. Browsers without WebGL 2 get a 2D floor plan. With JavaScript off the film stage becomes a plain page with every text block in order.
 
 ## Stack
 
 - Next.js 16 (App Router), React 19, TypeScript (strict), Tailwind CSS 4
-- three.js, React Three Fiber and drei for the scene, loaded after the page is usable
+- Scroll-scrubbed H.264 film for the story, and three.js, React Three Fiber and drei for the model, loaded after the page is usable
 - Blender (Python module `bpy`) to model the facade, podium, roof garden and harbour: `tools/build_models.py` writes the GLB files in `public/models`
 - GSAP SplitText (through the React Bits `SplitText` component) for heading reveals, Lenis for smooth scrolling on mouse and trackpad
 - Zod for the enquiry schema shared by the form and the route handler
@@ -67,39 +67,33 @@ No environment variables are needed.
 | `components/EnquiryDialog.tsx` | Viewing and waiting list form |
 | `components/scene/TowerScene.tsx` | The WebGL scene: sky, light, tower, lifting floors, camera |
 | `components/scene/SceneHost.tsx` | Decides whether the scene runs and loads it after first paint |
-| `components/Director.tsx` | Turns scroll into camera progress, interface tone and the lift readout |
-| `components/Story.tsx` | Story text that rides over the camera move |
-| `components/TowerArt.tsx` | Drawn poster used before and instead of the scene |
+| `components/Director.tsx` | Turns scroll into the page stage and the lift readout |
+| `components/Journey.tsx` | Film stage: scroll-scrubbed clips, crossfades and story text |
 | `tools/build_models.py` | Blender script that generates the GLB models |
 
 ## Measured results
 
-Measured on 5 December 2026 on the production build in headless Chromium **without a GPU** (WebGL ran on the CPU through SwiftShader). That makes the performance score a worst case, not a picture of a phone or laptop with a graphics chip. It still needs measuring on real devices.
+Checked on 5 December 2026 with Playwright in headless Chromium at 390 px and 1440 px: the full flow (filter, move floors by keyboard, step button and click, select a home, fail validation, submit, receive a reference, reopen from a deep link, sold-home redirect) passes with no console errors. Scrolling scrubs each film as expected. No horizontal scroll at 360, 375, 768, 1024, 1280 or 1920 px. All text is readable with JavaScript off.
 
-| Preset | Performance | Accessibility | Best practices | SEO | LCP | CLS |
-| --- | --- | --- | --- | --- | --- | --- |
-| Mobile, software rendering | 54 | 97 | 100 | 100 | 3.4 s | 0 |
-| Desktop, software rendering | 61 | 97 | 100 | 100 | 1.4 s | 0 |
-
-The three accessibility points are contrast findings the audit computes against the page colour behind the transparent sections, not the scene that is actually behind the text. Two real contrast faults found in the same pass were fixed.
-
-Checked with Playwright at 390 px and 1440 px: the full flow (filter, move floors by keyboard, step button and click, select a home, fail validation, submit, receive a reference, reopen from a deep link, sold-home redirect) passes with no console errors. Clicking a home in the 3D scene selects it (tested at 1440 px). No horizontal scroll at 360, 375, 768, 1024, 1280 or 1920 px. Not tested: Safari, Firefox, real phones, frame rate on real GPUs.
+Lighthouse has not been re-run on this film-led version. The films total about 6 MB and load one at a time as their section approaches, never on first paint. Not tested: Safari, Firefox, real phones, frame rate and seek smoothness on real devices.
 
 ## Screenshots
 
 | Desktop | Mobile |
 | --- | --- |
-| ![Hero at 1440 px](docs/screenshots/desktop-hero.png) | ![Hero at 390 px](docs/screenshots/mobile-hero.png) |
-| ![Floor picker at 1440 px](docs/screenshots/desktop-picker.png) | ![Floor picker at 390 px](docs/screenshots/mobile-picker.png) |
-| ![Roof garden at dusk](docs/screenshots/desktop-story.png) | |
+| ![Hero](docs/screenshots/desktop-hero.jpg) | ![Hero on a phone](docs/screenshots/mobile-hero.jpg) |
+| ![Facade film](docs/screenshots/desktop-story.jpg) | ![Picker on a phone](docs/screenshots/mobile-picker.jpg) |
+| ![Roof garden film](docs/screenshots/desktop-garden.jpg) | |
+| ![Floor picker with the white model](docs/screenshots/desktop-picker.jpg) | |
+| ![Interiors](docs/screenshots/desktop-interiors.jpg) | |
 
 ## Assets and licences
 
-- 3D models: built for this project by `tools/build_models.py` with Blender. No downloaded models, textures or HDR images.
-- Interior and roof garden pictures (`public/images`): generated for this project with Google Gemini image generation on 5 December 2026. They are visualisations of a fictional building, labelled as such in the site footer.
-- Poster, floor plan, map and icon: drawn in SVG in this repository. No photographs.
-- three.js, React Three Fiber and drei: MIT. Blender is GPL, which covers the program and not the files it exports.
+- Films (`public/film`): three clips generated for this project with Google Gemini video generation on 5 December 2026, re-encoded with every frame as a keyframe so they can be scrubbed by scroll. The roof garden clip is trimmed to its first 2.7 seconds. They show a fictional building and are labelled as visualisations in the site footer.
+- Interior and roof garden pictures (`public/images`): generated for this project with Google Gemini image generation on 5 December 2026, labelled the same way.
+- 3D model parts (`public/models`): built for this project by `tools/build_models.py` with Blender. No downloaded models or textures.
+- Floor plan, map and icon: drawn in SVG in this repository.
 - Fonts: Bricolage Grotesque and Newsreader, both under the SIL Open Font License 1.1, self-hosted through the `@fontsource-variable` packages.
-- `components/SplitText.tsx`: adapted from React Bits (reactbits.dev), which is published under MIT with the Commons Clause. One change from upstream is noted at the top of the file.
-- GSAP: free under the standard GSAP licence, including its plugins. Lenis: MIT. Zod: MIT. Next.js, React and Tailwind CSS: MIT.
+- `components/SplitText.tsx`: adapted from React Bits (reactbits.dev), MIT with the Commons Clause. Kept in the repository; the current page does not use it.
+- three.js, React Three Fiber, drei, GSAP, Lenis, Zod, Next.js, React and Tailwind CSS under their own licences (MIT, and the standard GSAP licence).
 - Code in this repository: MIT, see `LICENSE`.

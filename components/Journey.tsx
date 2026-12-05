@@ -1,0 +1,155 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { ALL_UNITS, TOWER } from "@/lib/tower";
+
+const CLIPS = [
+  {
+    id: "approach",
+    title: "It starts at the water",
+    body: "A public arcade runs the length of the quay, with a café, a bike workshop and the residents' lobby behind it.",
+    floors: "Ground floor",
+  },
+  {
+    id: "rise",
+    title: "Six homes to a floor",
+    body: "One, two and three bedroom homes wrap a single core, so every living room gets a corner or a full window wall.",
+    floors: "Floors 4 to 33",
+  },
+  {
+    id: "garden",
+    title: "A garden on the roof",
+    body: "Six penthouses sit under a planted sky garden that any resident can book for an evening.",
+    floors: "Floor 34",
+  },
+] as const;
+
+const clamp = (value: number) => Math.min(1, Math.max(0, value));
+
+/**
+ * The building's story as one sticky stage of film. Native scroll scrubs each clip forwards and backwards
+ * (the files are encoded with every frame as a keyframe) and crossfades to the next.
+ * Reduced motion and data saver keep the still posters and the same text.
+ */
+export default function Journey() {
+  const root = useRef<HTMLElement>(null);
+  const available = ALL_UNITS.filter((unit) => unit.status === "available").length;
+
+  useEffect(() => {
+    const section = root.current;
+    if (!section) return;
+    const videos = Array.from(section.querySelectorAll<HTMLVideoElement>("video"));
+    const layers = Array.from(section.querySelectorAll<HTMLElement>("[data-layer]"));
+    const beats = Array.from(section.querySelectorAll<HTMLElement>("[data-beat]"));
+    const hero = section.querySelector<HTMLElement>("[data-hero]");
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches || Boolean(connection?.saveData);
+    let frame = 0;
+
+    const warm = (index: number) => {
+      const video = videos[index];
+      if (!video || still || video.preload === "auto") return;
+      video.preload = "auto";
+      video.load();
+    };
+
+    const render = () => {
+      frame = 0;
+      const box = section.getBoundingClientRect();
+      if (box.bottom < 0 || box.top > window.innerHeight) return;
+      const total = clamp(-box.top / Math.max(1, box.height - window.innerHeight)) * CLIPS.length;
+      const index = Math.min(CLIPS.length - 1, Math.floor(total));
+      const within = total - index;
+      warm(index);
+      if (within > 0.5) warm(index + 1);
+      layers.forEach((layer, i) => {
+        // The next clip fades in over the last tenth of the current one.
+        const opacity = i === index ? 1 : i === index + 1 ? clamp((within - 0.9) / 0.1) : i < index ? 1 : 0;
+        layer.style.opacity = String(opacity);
+      });
+      const video = videos[index];
+      if (video && !still && video.duration) {
+        const wanted = clamp(within / 0.92) * Math.max(0, video.duration - 0.05);
+        if (Math.abs(video.currentTime - wanted) > 0.02) video.currentTime = wanted;
+      }
+      const heroOn = index === 0 && within < 0.32;
+      if (hero) hero.dataset.on = String(heroOn);
+      beats.forEach((beat, i) => {
+        const on = i === index && within < 0.9 && !(i === 0 && within < 0.4);
+        beat.dataset.on = String(on);
+      });
+    };
+    const queue = () => {
+      if (!frame) frame = requestAnimationFrame(render);
+    };
+    warm(0);
+    render();
+    videos.forEach((video) => video.addEventListener("loadedmetadata", queue));
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", queue);
+    return () => {
+      cancelAnimationFrame(frame);
+      videos.forEach((video) => video.removeEventListener("loadedmetadata", queue));
+      window.removeEventListener("scroll", queue);
+      window.removeEventListener("resize", queue);
+    };
+  }, []);
+
+  return (
+    <section ref={root} id="journey" aria-labelledby="journey-title" className="relative" style={{ height: `${CLIPS.length * 240}svh` }}>
+      <div className="sticky top-0 h-[100svh] overflow-hidden bg-bg">
+        {CLIPS.map((clip, i) => (
+          <div key={clip.id} data-layer className="absolute inset-0" style={{ opacity: i === 0 ? 1 : 0 }}>
+            <video
+              className="h-full w-full object-cover"
+              src={`/film/${clip.id}.mp4`}
+              poster={`/film/${clip.id}.webp`}
+              muted
+              playsInline
+              preload="none"
+              aria-hidden="true"
+              tabIndex={-1}
+            />
+          </div>
+        ))}
+        <div className="film-shade absolute inset-0" />
+
+        <div data-hero data-on="true" className="film-text container absolute inset-x-0 bottom-[11svh] md:bottom-[14svh]">
+          <h1 id="journey-title" className="max-w-[15ch] text-[length:var(--text-display)] leading-[0.94] tracking-[-0.035em]">
+            <span className="hero-line">
+              <span>Thirty floors</span>
+            </span>
+            <span className="hero-line">
+              <span>of homes above</span>
+            </span>
+            <span className="hero-line">
+              <span>the harbour</span>
+            </span>
+          </h1>
+          <p className="rise mt-6 max-w-[27rem] text-[length:var(--text-lg)] leading-[1.45]">
+            <span className="nums">{ALL_UNITS.length}</span> homes on the old quay in {TOWER.place}, <span className="nums">{available}</span> still
+            available. Open any floor and see which.
+          </p>
+          <div className="rise mt-8 flex flex-wrap gap-3">
+            <a href="#homes" className="btn btn-primary">
+              Choose a floor
+            </a>
+            <a href="#building" className="btn btn-ghost">
+              Ride up the building
+            </a>
+          </div>
+        </div>
+
+        <ol id="building" className="list-none">
+          {CLIPS.map((clip) => (
+            <li key={clip.id} data-beat data-on="false" className="film-text container absolute inset-x-0 bottom-[11svh] md:bottom-[14svh]">
+              <h2 className="max-w-[12ch] text-[length:var(--text-hero)] leading-[0.98] tracking-[-0.03em]">{clip.title}</h2>
+              <p className="mt-5 max-w-[30rem] text-[length:var(--text-lg)] leading-[1.45]">{clip.body}</p>
+              <p className="ui nums mt-4 text-[length:var(--text-sm)] font-semibold text-accent-text">{clip.floors}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}

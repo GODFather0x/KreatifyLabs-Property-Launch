@@ -1,10 +1,9 @@
 import SmoothScroll from "@/components/SmoothScroll";
 import Director from "@/components/Director";
 import SceneHost from "@/components/scene/SceneHost";
-import Story from "@/components/Story";
+import Journey from "@/components/Journey";
 import Residences from "@/components/Residences";
-import { HarbourScene } from "@/components/TowerArt";
-import { ALL_UNITS, TOWER } from "@/lib/tower";
+import { TOWER } from "@/lib/tower";
 
 const INCLUDED = [
   { term: "Ceilings", detail: "2.7 metres clear in every living room and bedroom." },
@@ -29,8 +28,6 @@ const NEARBY = [
 ] as const;
 
 export default function Home() {
-  const available = ALL_UNITS.filter((unit) => unit.status === "available").length;
-
   return (
     <>
       <SmoothScroll />
@@ -39,21 +36,19 @@ export default function Home() {
         Skip to content
       </a>
 
-      {/* Drawn poster first, live scene over it once it is ready. Both are decoration: all content is in the DOM. */}
-      <div className="poster" aria-hidden="true">
-        <div className="poster-dusk" />
-        <HarbourScene uid="poster" />
-      </div>
       <SceneHost />
-      <div className="sky-veil" aria-hidden="true" />
+      {/* Without JavaScript the film stage becomes a plain page: one still, then every text block in order. */}
+      <noscript>
+        <style>{`#journey{height:auto!important}#journey>div{position:static;height:auto;padding-block:6rem 3rem}#journey [data-layer]:not(:first-child){display:none}.film-text{position:relative!important;inset:auto!important;opacity:1!important;transform:none!important;padding-block:2rem}.hero-line>span,.rise{animation:none!important}`}</style>
+      </noscript>
 
       <header className="site-header sky-zone" data-ui>
         <div className="container flex h-[var(--header-h)] items-center justify-between gap-4">
-          <a href="#top" className="ui flex min-h-11 items-center text-[length:var(--text-lg)] font-bold tracking-tight text-ink">
+          <a href="#journey" className="ui flex min-h-11 items-center text-[length:var(--text-lg)] font-bold tracking-tight text-ink">
             {TOWER.name}
           </a>
           <nav aria-label="Sections" className="ui hidden items-center gap-1 text-[length:var(--text-sm)] font-medium text-ink md:flex">
-            <a href="#building" className="flex min-h-11 items-center rounded-full px-4">
+            <a href="#journey" className="flex min-h-11 items-center rounded-full px-4">
               The building
             </a>
             <a href="#included" className="flex min-h-11 items-center rounded-full px-4">
@@ -80,34 +75,7 @@ export default function Home() {
       </div>
 
       <main id="main" className="relative z-10">
-        <section id="journey" className="sky-zone">
-          <div id="top" className="container flex min-h-[100svh] flex-col justify-start pb-16 pt-[calc(var(--header-h)+9svh)] md:justify-center md:pt-[var(--header-h)]">
-            <h1 className="max-w-[11ch] text-[length:var(--text-display)] leading-[0.96] tracking-[-0.03em]">
-              <span className="hero-line">
-                <span>Thirty floors</span>
-              </span>
-              <span className="hero-line">
-                <span>of homes above</span>
-              </span>
-              <span className="hero-line">
-                <span>the harbour</span>
-              </span>
-            </h1>
-            <p className="rise mt-6 max-w-[27rem] text-[length:var(--text-lg)] leading-[1.45] text-muted">
-              <span className="nums">{ALL_UNITS.length}</span> homes on the old quay in {TOWER.place}, <span className="nums">{available}</span> still
-              available. Open any floor and see which.
-            </p>
-            <div className="rise mt-8 flex flex-wrap gap-3">
-              <a href="#homes" className="btn btn-primary">
-                Choose a floor
-              </a>
-              <a href="#building" className="btn btn-ghost">
-                Ride up the building
-              </a>
-            </div>
-          </div>
-          <Story />
-        </section>
+        <Journey />
 
         <Residences />
 
@@ -196,7 +164,7 @@ export default function Home() {
                 <p className="text-[length:var(--text-lg)] font-bold">{TOWER.name}</p>
                 <p className="mt-2 max-w-[44rem] text-muted">
                   The Orrin and Port Selwyn are fictional. Homes, prices and availability on this site are sample data. The
-                  building is modelled in code, and the three interior and garden pictures are AI-generated visualisations, not photographs.
+                  films and the interior and garden pictures are AI-generated visualisations, not photographs or footage of a real place.
                 </p>
               </div>
               <p>
