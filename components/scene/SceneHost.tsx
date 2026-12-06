@@ -1,14 +1,19 @@
 "use client";
 
-import { useEffect, useState, type ComponentType } from "react";
+import { useCallback, useEffect, useState, type ComponentType } from "react";
 
 function canRun3D(): boolean {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
   const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
   if (connection?.saveData || connection?.effectiveType === "2g" || connection?.effectiveType === "slow-2g") return false;
   try {
-    const canvas = document.createElement("canvas");
-    return Boolean(canvas.getContext("webgl2"));
+    const gl = document.createElement("canvas").getContext("webgl2");
+    if (!gl) return false;
+    // A software renderer draws this scene far too slowly, so those machines keep the still picture.
+    const info = gl.getExtension("WEBGL_debug_renderer_info");
+    const renderer = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "";
+    const software = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(renderer);
+    return !software || /[?&]force3d\b/.test(window.location.search);
   } catch {
     return false;
   }
@@ -19,7 +24,7 @@ function canRun3D(): boolean {
  * and browsers without WebGL 2, keep the drawn poster instead.
  */
 export default function SceneHost() {
-  const [Scene, setScene] = useState<ComponentType | null>(null);
+  const [Scene, setScene] = useState<ComponentType<{ onGiveUp: () => void }> | null>(null);
 
   useEffect(() => {
     if (!canRun3D()) return;
@@ -59,5 +64,11 @@ export default function SceneHost() {
     };
   }, []);
 
-  return <div className="scene-layer">{Scene ? <Scene /> : null}</div>;
+  // The scene found this machine too slow: take it away and let the still picture and the drawn floor plan do the job.
+  const giveUp = useCallback(() => {
+    document.documentElement.classList.remove("scene-can", "scene-on");
+    setScene(null);
+  }, []);
+
+  return <div className="scene-layer">{Scene ? <Scene onGiveUp={giveUp} /> : null}</div>;
 }

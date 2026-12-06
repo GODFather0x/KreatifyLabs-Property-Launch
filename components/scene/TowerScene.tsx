@@ -3,9 +3,9 @@
 import { Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
-import { Cloud, Clouds, Environment, Lightformer, PerformanceMonitor, useGLTF } from "@react-three/drei";
+import { Cloud, Clouds, Environment, Lightformer, useGLTF } from "@react-three/drei";
 import { PLATE, TOWER, type Unit } from "@/lib/tower";
-import { scene as state, sceneVersion, subscribeScene } from "@/lib/sceneStore";
+import { moving, scene as state, sceneVersion, subscribeScene, wake } from "@/lib/sceneStore";
 import { asset } from "@/lib/site";
 
 /* Status colours for the homes on the open floor. Everything else in the model is one pale finish. */
@@ -30,7 +30,7 @@ function Studio({ shadows }: { shadows: boolean }) {
     <>
       <hemisphereLight args={["#dcebf8", "#a79f8e", 0.85]} />
       {/* Low morning sun from the harbour side: warm on the faces it reaches, long soft shadows. */}
-      <directionalLight position={[52, 46, 38]} intensity={3.7} color="#fff0d8" castShadow={shadows} shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} shadow-normalBias={0.05}>
+      <directionalLight position={[52, 46, 38]} intensity={3.7} color="#fff0d8" castShadow={shadows} shadow-mapSize={[1024, 1024]} shadow-bias={-0.0004} shadow-normalBias={0.05}>
         <orthographicCamera attach="shadow-camera" args={[-30, 30, 50, -10, 1, 260]} />
       </directionalLight>
       <directionalLight position={[-30, 20, -20]} intensity={0.55} color="#cfe0f2" />
@@ -280,13 +280,13 @@ function Harbour({ shadows }: { shadows: boolean }) {
   );
 }
 
-/** A bank of sea mist along the far water and a thin veil behind the crown. One draw call; it drifts slowly. */
-function Mist({ light }: { light: boolean }) {
+/** A bank of sea mist along the far water and a thin veil behind the crown: a handful of still sprites, one draw call. */
+function Mist() {
   return (
-    <Clouds material={THREE.MeshBasicMaterial} texture={asset("/textures/cloud.png")} limit={light ? 80 : 200} frustumCulled={false}>
-      <Cloud seed={3} segments={light ? 26 : 60} bounds={[190, 3, 22]} volume={26} smallestVolume={0.5} color="#ffffff" opacity={0.85} fade={400} speed={0.05} growth={2.5} position={[0, 4, -118]} />
-      <Cloud seed={11} segments={light ? 14 : 36} bounds={[120, 2, 14]} volume={15} smallestVolume={0.5} color="#fbf8f1" opacity={0.6} fade={300} speed={0.07} growth={2} position={[-30, 2.5, -62]} />
-      <Cloud seed={24} segments={light ? 10 : 26} bounds={[90, 6, 16]} volume={24} smallestVolume={0.5} color="#ffffff" opacity={0.5} fade={400} speed={0.04} growth={3} position={[30, 44, -150]} />
+    <Clouds material={THREE.MeshBasicMaterial} texture={asset("/textures/cloud.png")} limit={40} frustumCulled={false}>
+      <Cloud seed={3} segments={14} bounds={[190, 3, 16]} volume={24} smallestVolume={0.6} color="#ffffff" opacity={0.9} fade={400} speed={0} growth={0} position={[0, 4, -118]} />
+      <Cloud seed={11} segments={8} bounds={[120, 2, 10]} volume={14} smallestVolume={0.6} color="#fbf8f1" opacity={0.65} fade={300} speed={0} growth={0} position={[-30, 2.5, -62]} />
+      <Cloud seed={24} segments={6} bounds={[90, 6, 12]} volume={22} smallestVolume={0.6} color="#ffffff" opacity={0.5} fade={400} speed={0} growth={0} position={[30, 44, -150]} />
     </Clouds>
   );
 }
@@ -324,7 +324,6 @@ function Rig() {
   const pos = useRef(new THREE.Vector3(...START));
   const look = useRef(new THREE.Vector3(0, 16.5, 0));
   const offset = useRef({ x: 0, y: 0 });
-  const drift = useRef(0);
   const a = useMemo(() => new THREE.Vector3(), []);
   const b = useMemo(() => new THREE.Vector3(), []);
 
@@ -348,9 +347,6 @@ function Rig() {
       const t = (Math.floor(scaled) + smooth(scaled % 1)) / 3;
       path.pos.getPoint(t, a);
       path.look.getPoint(t, b);
-      // A slow sideways drift keeps the still holds alive.
-      drift.current += dt;
-      a.setX(a.x + Math.sin(drift.current * 0.11) * 0.9);
       ox = wide ? 0.17 : 0;
       // On a phone the words sit low, so the building is framed in the upper part of the screen.
       oy = wide ? 0 : -0.13;
@@ -371,63 +367,110 @@ function Rig() {
     offset.current.x = THREE.MathUtils.damp(offset.current.x, ox, 3, dt);
     offset.current.y = THREE.MathUtils.damp(offset.current.y, oy, 3, dt);
     (camera as THREE.PerspectiveCamera).setViewOffset(size.width, size.height, -offset.current.x * size.width, -offset.current.y * size.height, size.width, size.height);
+    // Still travelling? Then the next frame is wanted. Once the camera has arrived the scene stops drawing.
+    moving.until = pos.current.distanceToSquared(a) + look.current.distanceToSquared(b) > 0.0004 ? performance.now() + 400 : moving.until;
   });
   return null;
 }
 
-/** Renders only while a section that shows the scene is on screen and the tab is visible. */
-function Pulse() {
+/**
+ * Draws only while something is changing: the page is scrolling, the picker changed, or the camera is still travelling.
+ * A resting scene costs nothing. It also watches its own frame times and, on a machine that cannot keep up,
+ * first drops the fine detail and then hands the page back to the still picture.
+ */
+function Pulse({ onSlow }: { onSlow: (level: 1 | 2) => void }) {
   const invalidate = useThree((three) => three.invalidate);
   useEffect(() => {
     let frame = 0;
-    const loop = () => {
-      if (state.active && !document.hidden) invalidate();
+    let last = 0;
+    let slow = 0;
+    let level = 0;
+    const onWake = () => wake();
+    const loop = (now: number) => {
+      if (state.active && !document.hidden && now < moving.until) {
+        if (last) {
+          const dt = now - last;
+          // Count frames slower than about 14 a second while the scene is moving.
+          slow = dt > 70 ? slow + 1 : Math.max(0, slow - 0.25);
+          if (slow > 10 && level < 2) {
+            level += 1;
+            slow = 0;
+            onSlow(level as 1 | 2);
+          }
+        }
+        last = now;
+        invalidate();
+      } else {
+        last = 0;
+      }
       frame = requestAnimationFrame(loop);
     };
+    wake(2500);
     frame = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(frame);
-  }, [invalidate]);
+    window.addEventListener("scroll", onWake, { passive: true });
+    window.addEventListener("resize", onWake);
+    window.addEventListener("pointerdown", onWake, { passive: true });
+    window.addEventListener("pointermove", onWake, { passive: true });
+    window.addEventListener("keydown", onWake);
+    window.addEventListener("orrin:url", onWake);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onWake);
+      window.removeEventListener("resize", onWake);
+      window.removeEventListener("pointerdown", onWake);
+      window.removeEventListener("pointermove", onWake);
+      window.removeEventListener("keydown", onWake);
+      window.removeEventListener("orrin:url", onWake);
+    };
+  }, [invalidate, onSlow]);
   return null;
 }
 
-export default function TowerScene() {
+export default function TowerScene({ onGiveUp }: { onGiveUp: () => void }) {
   const [coarse] = useState(() => window.matchMedia("(pointer: coarse)").matches);
-  const [dpr, setDpr] = useState(() => Math.min(window.devicePixelRatio, coarse ? 1.5 : 2));
+  // Start modest: one device pixel per CSS pixel on phones, a little more on desktops. Shadows only on capable desktops.
+  const [dpr, setDpr] = useState(() => Math.min(window.devicePixelRatio, coarse ? 1 : 1.5));
   const [detail, setDetail] = useState(true);
+  const [shadows, setShadows] = useState(() => !coarse && (navigator.hardwareConcurrency ?? 4) >= 8);
+  const onSlow = useMemo(
+    () => (level: 1 | 2) => {
+      if (level === 1) {
+        setDpr(1);
+        setDetail(false);
+        setShadows(false);
+      } else {
+        onGiveUp();
+      }
+    },
+    [onGiveUp],
+  );
 
   return (
     <Canvas
       frameloop="demand"
-      shadows={!coarse}
+      shadows={shadows}
       dpr={dpr}
-      gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+      gl={{ antialias: !coarse, alpha: true, powerPreference: "high-performance", failIfMajorPerformanceCaveat: false }}
       camera={{ fov: 32, near: 0.5, far: 900, position: START }}
       eventSource={document.body}
       eventPrefix="client"
       aria-hidden="true"
     >
-      <PerformanceMonitor
-        bounds={() => [38, 70]}
-        onDecline={() => {
-          setDpr(1);
-          setDetail(false);
-        }}
-      />
-      <Pulse />
+      <Pulse onSlow={onSlow} />
       <Rig />
-      <Studio shadows={!coarse} />
+      <Studio shadows={shadows} />
       <fog attach="fog" args={[HAZE, 120, 420]} />
       {/* What the glass and the water reflect: a clear morning sky, a bright band at the horizon, a warm sun. */}
-      <Environment resolution={128} frames={1}>
+      <Environment resolution={64} frames={1}>
         <color attach="background" args={["#9cc0e2"]} />
         <Lightformer form="rect" intensity={1.6} color="#f4f1ea" position={[0, -1, -12]} scale={[60, 6, 1]} />
         <Lightformer form="circle" intensity={6} color="#fff0d6" position={[10, 7, 8]} scale={[5, 5, 1]} />
         <Lightformer form="rect" intensity={0.9} color="#dbe9f5" position={[-10, 6, 4]} scale={[14, 10, 1]} />
       </Environment>
       <Suspense fallback={null}>
-        <Tower detail={detail} shadows={!coarse} />
-        <Harbour shadows={!coarse} />
-        <Mist light={coarse || !detail} />
+        <Tower detail={detail} shadows={shadows} />
+        <Harbour shadows={shadows} />
+        <Mist />
         <Ready />
       </Suspense>
     </Canvas>
