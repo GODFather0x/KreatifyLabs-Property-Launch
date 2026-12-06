@@ -1,6 +1,6 @@
-:HL["/KreatifyLabs-Property-Launch/_next/static/chunks/2zwrjb6_7ub_c.css","style"]
+:HL["/KreatifyLabs-Property-Launch/_next/static/chunks/427o3__uk3gh0.css","style"]
 :HC["/",""]
 :HL["/KreatifyLabs-Property-Launch/poster/quay-wide.webp","image",{"fetchPriority":"high","media":"(min-width: 900px)"}]
 :HL["/KreatifyLabs-Property-Launch/poster/quay-tall.webp","image",{"fetchPriority":"high","media":"(max-width: 899px)"}]
 1:[["children",{"s":"__PAGE__","h":160}]]
-0:{"b":"G0xD0kgJCo7MNM7F0WhcA","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"I6jILNrs5HrBo1M9wp8Yw","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
