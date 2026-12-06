@@ -1,5 +1,5 @@
-:HL["/KreatifyLabs-Property-Launch/_next/static/chunks/186h-wz3oqjnj.css","style"]
+:HL["/KreatifyLabs-Property-Launch/_next/static/chunks/2awuicrk9_dbx.css","style"]
 :HL["/KreatifyLabs-Property-Launch/film/approach.webp","image",{"fetchPriority":"high"}]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"BmrIde1QjuCPB_eTfWBMI","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"7G-sbA0Alcs6eDNr2Se7d","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
