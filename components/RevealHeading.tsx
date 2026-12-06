@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ComponentType } from "react";
 import type { SplitTextProps } from "./SplitText";
+import { calm } from "@/lib/motion";
 
 const WAKE_EVENTS = ["scroll", "pointermove", "touchstart", "keydown"] as const;
 
@@ -19,7 +20,7 @@ export default function RevealHeading({ id, text, className }: Props) {
   const [SplitText, setSplitText] = useState<ComponentType<SplitTextProps> | null>(null);
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (calm()) return;
     let cancelled = false;
     const wake = () => {
       WAKE_EVENTS.forEach((name) => window.removeEventListener(name, wake));

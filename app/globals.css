@@ -867,10 +867,11 @@ dialog.sheet[open] {
   contain-intrinsic-size: auto 900px;
 }
 
+/* Reduced motion is honoured unless the visitor chose "Play motion" in the header (html.motion-ok). */
 @media (prefers-reduced-motion: reduce) {
-  *:not([data-essential-motion]),
-  *:not([data-essential-motion])::before,
-  *:not([data-essential-motion])::after {
+  html:not(.motion-ok) *:not([data-essential-motion]),
+  html:not(.motion-ok) *:not([data-essential-motion])::before,
+  html:not(.motion-ok) *:not([data-essential-motion])::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
@@ -928,8 +929,24 @@ html[data-intro="off"] .intro {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .intro {
+  html:not(.motion-ok) .intro {
     display: none;
+  }
+}
+.motion-toggle {
+  min-height: 2.75rem;
+  padding-inline: 1rem;
+  font-size: var(--text-sm);
+}
+@media (max-width: 520px) {
+  .motion-toggle {
+    position: fixed;
+    left: var(--gutter);
+    bottom: 1rem;
+    z-index: 45;
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
   }
 }
 .sound-btn[aria-pressed="true"] {

@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useState, type ComponentType } from "react";
+import { calm } from "@/lib/motion";
 
 function canRun3D(): boolean {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+  if (calm()) return false;
   const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
   if (connection?.saveData || connection?.effectiveType === "2g" || connection?.effectiveType === "slow-2g") return false;
   try {

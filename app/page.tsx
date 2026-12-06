@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import MotionToggle from "@/components/MotionToggle";
 import SmoothScroll from "@/components/SmoothScroll";
 import Director from "@/components/Director";
 import SceneHost from "@/components/scene/SceneHost";
@@ -65,6 +66,7 @@ export default function Home() {
             </a>
           </nav>
           <div className="flex items-center gap-2">
+            <MotionToggle />
             <Sound />
             <a href="#homes" className="btn btn-primary !min-h-11 !py-2">
               Choose a floor

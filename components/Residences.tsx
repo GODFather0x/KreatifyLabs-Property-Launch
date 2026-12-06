@@ -19,6 +19,7 @@ import FloorPlan from "./FloorPlan";
 import StatusMark from "./StatusMark";
 import EnquiryDialog from "./EnquiryDialog";
 import RevealHeading from "./RevealHeading";
+import { calm } from "@/lib/motion";
 
 const BED_OPTIONS: { value: BedFilter; label: string; name: string }[] = [
   { value: "all", label: "All", name: "homes" },
@@ -81,7 +82,7 @@ export default function Residences() {
     update({ unitId: id });
     // On the pinned phone sheet the detail is already in view; scrolling the page would unpin it.
     if (pinnedSheet()) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduce = calm();
     requestAnimationFrame(() => detail.current?.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" }));
   };
 
@@ -101,7 +102,7 @@ export default function Residences() {
     if (!row || !selected || row.scrollWidth <= row.clientWidth) return;
     const card = row.querySelector<HTMLElement>(`[data-unit="${selected.id}"]`);
     if (!card) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduce = calm();
     row.scrollTo({ left: card.offsetLeft - row.offsetLeft - 16, behavior: reduce ? "auto" : "smooth" });
   }, [selected]);
 

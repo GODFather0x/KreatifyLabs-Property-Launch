@@ -5,7 +5,7 @@ import "./globals.css";
 import { asset } from "@/lib/site";
 
 // Runs before paint: the curtain shows once per session.
-const INTRO_ONCE = `try{var k="orrin-intro-seen";if(sessionStorage.getItem(k)==="1"){document.documentElement.dataset.intro="off"}else{sessionStorage.setItem(k,"1")}}catch(e){}`;
+const INTRO_ONCE = `try{if(localStorage.getItem("orrin-motion")==="on"){document.documentElement.classList.add("motion-ok")}}catch(e){}try{var k="orrin-intro-seen";if(sessionStorage.getItem(k)==="1"){document.documentElement.dataset.intro="off"}else{sessionStorage.setItem(k,"1")}}catch(e){}`;
 
 export const metadata: Metadata = {
   title: "The Orrin, Port Selwyn: choose your floor and home",
