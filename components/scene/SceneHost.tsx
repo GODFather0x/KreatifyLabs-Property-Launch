@@ -23,11 +23,15 @@ export default function SceneHost() {
 
   useEffect(() => {
     if (!canRun3D()) return;
+    // Tells the stylesheet a model is on its way, so the phone layout can keep room for it from the start.
+    document.documentElement.classList.add("scene-can");
     let cancelled = false;
     const start = () => {
-      void import("./TowerScene").then((module) => {
-        if (!cancelled) setScene(() => module.default);
-      });
+      void import("./TowerScene")
+        .then((module) => {
+          if (!cancelled) setScene(() => module.default);
+        })
+        .catch(() => document.documentElement.classList.remove("scene-can"));
     };
     // The model is only seen in the picker, so three.js waits until the visitor is on the way there.
     // A deep link to a floor or home, or a restored scroll position, starts it straight away.

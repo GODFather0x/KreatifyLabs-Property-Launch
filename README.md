@@ -17,10 +17,11 @@ The one interaction that sells it: the tower is the control. Drag up the elevati
 ## Features
 
 - Film-led story: one sticky stage of photoreal film. Native scroll scrubs each clip forwards and backwards (approach across the water, the arcade on the quay, the rise up the facade, the roof garden) and crossfades to the next, with large type over it.
-- Opening sequence: a floor counter runs up the building and a curtain lifts off the film. Once per session, skippable, never under reduced motion.
+- Opening curtain: the name, a rule that draws, then it lifts off the film. Plain CSS, once per session, never under reduced motion, never blocks input.
 - Sound: an ambient loop behind a toggle in the header, off by default.
 - Open any floor: below the film the tower appears as a white architectural model. Pick a floor and the storeys above lift away, showing that floor's homes as blocks coloured by availability. Click a home in the model or in the list.
 - Lift readout: a floor counter follows the scroll and the picker.
+- On phones the picker is a sheet pinned under the model, with homes in a sideways list, so the building stays in view while choosing.
 - Filters for bedrooms and "available only" update the tower slider, the model and the list together.
 - Three availability states shown by colour, shape and word: available, reserved, sold.
 - Enquiry flow validated in the browser and on the server, returning a reference from `POST /api/enquiries`. Reserved homes become a waiting list request. Sold homes point to the nearest available home of the same size.
@@ -79,16 +80,17 @@ The static build has no server, so the enquiry form works out its reference in t
 | `components/scene/SceneHost.tsx` | Decides whether the scene runs and loads it after first paint |
 | `components/Director.tsx` | Turns scroll into the page stage and the lift readout |
 | `components/Journey.tsx` | Film stage: scroll-scrubbed clips, crossfades and story text |
-| `components/Intro.tsx` | Opening sequence (GSAP timeline) |
+| `components/Intro.tsx` | Opening curtain (CSS) |
+| `tools/encode-film.sh` | Encodes a master clip into the scroll-scrubbed film files |
 | `components/Sound.tsx` | Ambient sound toggle |
 | `components/RevealHeading.tsx` | Section headings revealed with React Bits SplitText |
 | `tools/build_models.py` | Blender script that generates the GLB models |
 
 ## Measured results
 
-Checked on 5 December 2026 with Playwright in headless Chromium at 390 px and 1440 px: the full flow (filter, move floors by keyboard, step button and click, select a home, fail validation, submit, receive a reference, reopen from a deep link, sold-home redirect) passes with no console errors. Scrolling scrubs each film as expected. No horizontal scroll at 360, 375, 768, 1024, 1280 or 1920 px. All text is readable with JavaScript off.
+Checked on 6 December 2026 with Playwright in headless Chromium: the full flow (filter, step floors, select a home, fail validation, submit, receive a reference, deep link) passes at 390 px and 1440 px with no console errors. No horizontal scroll at 360, 375, 768, 1024, 1280 or 1920 px. On phones the booking button stays on screen under the model at 360x740, 375x667 and 390x844. Reduced motion and JavaScript-off pages were opened and read.
 
-Lighthouse 13 lab runs against the local production build (headless Chromium, software rendering): desktop performance 97, mobile 65 (4x CPU throttle; first paint 1.0 s, blocking time 620 ms; the largest paint is scored at 4.9 s because the opening floor counter is the largest element until the curtain lifts). Accessibility, best practices and SEO score 100 on both. The 3D model loads only once the visitor scrolls toward the picker, which is what keeps first load light. The films total about 9.6 MB at 540p for larger screens and about half that at 360p for phones, and they load one at a time as their section approaches, never on first paint. Not tested: Safari, Firefox, real phones, frame rate and seek smoothness on real devices.
+Lighthouse 13 lab runs against the local production build (headless Chromium, software rendering): mobile performance 92 to 94 over three runs (first and largest paint 0.8 s, blocking time 260 to 310 ms), desktop 99. Accessibility, best practices and SEO score 100 on both. The opening still is the largest paint; the film loads after the page has settled, and the 3D model loads on the way to the picker. Not yet measured on real phones.
 
 ## Screenshots
 

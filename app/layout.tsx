@@ -2,6 +2,10 @@ import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/bricolage-grotesque";
 import "@fontsource-variable/newsreader";
 import "./globals.css";
+import { asset } from "@/lib/site";
+
+// Runs before paint: the curtain shows once per session.
+const INTRO_ONCE = `try{var k="orrin-intro-seen";if(sessionStorage.getItem(k)==="1"){document.documentElement.dataset.intro="off"}else{sessionStorage.setItem(k,"1")}}catch(e){}`;
 
 export const metadata: Metadata = {
   title: "The Orrin, Port Selwyn: choose your floor and home",
@@ -13,12 +17,16 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#0d1413",
+  themeColor: "#0b100f",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" data-tone="dusk" data-stage="hero">
+    <html lang="en" data-tone="dusk" data-stage="hero" suppressHydrationWarning>
+      <head>
+        <link rel="preload" as="image" href={asset("/film/approach.webp")} fetchPriority="high" />
+        <script dangerouslySetInnerHTML={{ __html: INTRO_ONCE }} />
+      </head>
       <body>{children}</body>
     </html>
   );

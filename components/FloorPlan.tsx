@@ -33,7 +33,7 @@ export default function FloorPlan({ floor, units, selectedId, isMatch, onSelect 
       {units.length > 2 ? (
         <g>
           <rect x={CORE.x} y={CORE.y} width={CORE.w} height={CORE.h} rx="4" fill="var(--border)" />
-          <text x={CORE.x + CORE.w / 2} y={CORE.y + CORE.h / 2 + 6} textAnchor="middle" fontSize="17" fontFamily="var(--font-display)" fill="var(--text-muted)">
+          <text x={CORE.x + CORE.w / 2} y={CORE.y + CORE.h / 2 + 6} textAnchor="middle" fontSize="17" fontFamily="var(--font-ui)" fill="var(--text-muted)">
             Lifts and stairs
           </text>
         </g>
@@ -64,10 +64,10 @@ export default function FloorPlan({ floor, units, selectedId, isMatch, onSelect 
               strokeWidth={selected ? 4 : 2}
               strokeDasharray={unit.status === "reserved" && !selected ? "8 6" : undefined}
             />
-            <text x={x + 20} y={y + 40} fontSize="24" fontWeight="650" fontFamily="var(--font-display)" fill="var(--text)">
+            <text x={x + 20} y={y + 40} fontSize="24" fontWeight="650" fontFamily="var(--font-ui)" fill="var(--text)">
               {unit.id}
             </text>
-            <text x={x + 20} y={y + 64} fontSize="17" fontFamily="var(--font-display)" fill="var(--text)">
+            <text x={x + 20} y={y + 64} fontSize="17" fontFamily="var(--font-ui)" fill="var(--text)">
               {unit.beds} bed, {STATUS_LABEL[unit.status].toLowerCase()}
             </text>
           </g>

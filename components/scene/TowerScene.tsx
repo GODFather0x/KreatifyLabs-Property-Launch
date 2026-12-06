@@ -13,7 +13,7 @@ const C = {
   avail: "#2f9f72",
   reserved: "#d09a2e",
   sold: "#9aa29d",
-  accent: "#f0703a",
+  accent: "#d1a865",
 } as const;
 
 const W = PLATE.w / 100; // 6 units wide
