@@ -1,0 +1,4 @@
+:HL["/KreatifyLabs-Property-Launch/_next/static/chunks/003qq1juqg9e_.css","style"]
+:HC["/",""]
+1:[["children",{"s":"__PAGE__","h":160}]]
+0:{"b":"tT9wOWqWokl9cESl-pFtZ","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
