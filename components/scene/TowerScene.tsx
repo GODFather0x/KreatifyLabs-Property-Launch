@@ -50,6 +50,7 @@ const MODELS = {
   floorB: asset("/models/floor-b.glb"),
   podium: asset("/models/podium.glb"),
   crown: asset("/models/crown.glb"),
+  harbour: asset("/models/harbour-kit.glb"),
 } as const;
 
 /** Loads a Blender-built part and gives it the single pale finish of an architect's model. */
@@ -421,6 +422,114 @@ function Harbour({ shadows }: { shadows: boolean }) {
   );
 }
 
+/* ---------- Harbour life: boats, a jetty and promenade furniture, modelled in Blender (harbour-kit.glb) ---------- */
+
+/** One finish per Blender material. Lambert keeps the props cheap; only the glass and the lamp heads differ. */
+const PROP_FINISH: Record<string, THREE.Material> = {
+  white: new THREE.MeshLambertMaterial({ color: "#f2eee6" }),
+  wood: new THREE.MeshLambertMaterial({ color: "#9a7452" }),
+  dark: new THREE.MeshLambertMaterial({ color: "#3a3f3d" }),
+  sail: new THREE.MeshLambertMaterial({ color: "#fbfaf6", side: THREE.DoubleSide }),
+  foliage: new THREE.MeshLambertMaterial({ color: "#6fae5a" }),
+  trunk: new THREE.MeshLambertMaterial({ color: "#6b5440" }),
+  accent: new THREE.MeshLambertMaterial({ color: "#c69a5a" }),
+  lamp: new THREE.MeshBasicMaterial({ color: "#fff1d2" }),
+  glass: MODEL_GLASS,
+};
+
+type Spot = [x: number, y: number, z: number, turn?: number, scale?: [number, number, number]];
+const PROP_SCALE = 0.3;
+const WATER_Y = -0.6;
+const QUAY_Y = 0.1;
+/* True scale makes thin things vanish at this distance, so street furniture is drawn a little chunky, as on an architect's model. */
+const LAMP: [number, number, number] = [0.75, 0.34, 0.75];
+const BENCH: [number, number, number] = [0.4, 0.4, 0.4];
+const BOLLARD: [number, number, number] = [0.45, 0.24, 0.45];
+const TREE: [number, number, number] = [0.55, 0.55, 0.55];
+
+/** Where every prop sits. Fixed numbers, so the layout is the same on every visit and costs nothing to work out. */
+const PROP_SPOTS: Record<string, Spot[]> = (() => {
+  const lamps: Spot[] = [];
+  const benches: Spot[] = [];
+  const bollards: Spot[] = [];
+  const planters: Spot[] = [];
+  for (let x = -84; x <= 84; x += 12) {
+    lamps.push([x, QUAY_Y, 6.4, 0, LAMP]);
+    if (Math.abs(x) > 8) benches.push([x + 6, QUAY_Y, 5.6, 0, BENCH]);
+  }
+  for (let x = -90; x <= 90; x += 4.5) {
+    if (Math.abs(x - 22) > 1.4 && Math.abs(x + 34) > 1.4) bollards.push([x, QUAY_Y, 8, 0, BOLLARD]);
+  }
+  for (let x = -78; x <= 78; x += 13) {
+    if (Math.abs(x) > 14) planters.push([x, QUAY_Y, 2.2, 0, BENCH]);
+  }
+  const jettyScale: [number, number, number] = [1, PROP_SCALE, 0.45];
+  return {
+    lamp: lamps,
+    bench: benches,
+    bollard: bollards,
+    planter: planters,
+    tree: [-24, 24, -50, 50, -76, 76].map((x): Spot => [x, QUAY_Y, 1.6, x * 0.7, TREE]),
+    // Two jetties run out from the quay; the length axis of the model turns to point out over the water.
+    jetty: [[22, QUAY_Y - 0.1, 14.6, Math.PI / 2, jettyScale], [-34, QUAY_Y - 0.1, 14.6, Math.PI / 2, jettyScale]],
+    yacht: [[24.3, WATER_Y, 15.4, -Math.PI / 2], [-36.3, WATER_Y, 16.2, Math.PI / 2], [64, WATER_Y, 46, 0.35]],
+    sailboat: [
+      [20.5, WATER_Y, 14.8, -Math.PI / 2],
+      [-32.4, WATER_Y, 13.8, -Math.PI / 2],
+      [-12, WATER_Y, 42, 0.4],
+      [38, WATER_Y, 70, -0.6],
+      [-58, WATER_Y, 34, 1.1],
+      [6, WATER_Y, 96, 0.2],
+    ],
+  };
+})();
+
+function HarbourProps({ shadows }: { shadows: boolean }) {
+  const gltf = useGLTF(MODELS.harbour, false);
+  const kinds = useMemo(() => {
+    const out: { key: string; geometry: THREE.BufferGeometry; material: THREE.Material; spots: Spot[] }[] = [];
+    gltf.scene.traverse((node) => {
+      const mesh = node as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      // Multi-material objects load as a group of meshes named after the Blender object.
+      const owner = mesh.parent && mesh.parent !== gltf.scene ? mesh.parent.name : mesh.name;
+      const spots = PROP_SPOTS[owner];
+      if (!spots) return;
+      const finish = PROP_FINISH[(mesh.material as THREE.Material).name] ?? PROP_FINISH.white;
+      out.push({ key: mesh.uuid, geometry: mesh.geometry, material: finish, spots });
+    });
+    return out;
+  }, [gltf]);
+  return (
+    <group>
+      {kinds.map((k) => (
+        <PropInstances key={k.key} geometry={k.geometry} material={k.material} spots={k.spots} shadows={shadows} />
+      ))}
+    </group>
+  );
+}
+
+function PropInstances({ geometry, material, spots, shadows }: { geometry: THREE.BufferGeometry; material: THREE.Material; spots: Spot[]; shadows: boolean }) {
+  const ref = useRef<THREE.InstancedMesh>(null);
+  useEffect(() => {
+    const mesh = ref.current;
+    if (!mesh) return;
+    const m = new THREE.Matrix4();
+    const q = new THREE.Quaternion();
+    const up = new THREE.Vector3(0, 1, 0);
+    spots.forEach(([x, y, z, turn = 0, scale], i) => {
+      const s = scale ?? [PROP_SCALE, PROP_SCALE, PROP_SCALE];
+      m.compose(new THREE.Vector3(x, y, z), q.setFromAxisAngle(up, turn), new THREE.Vector3(...s));
+      mesh.setMatrixAt(i, m);
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+    mesh.computeBoundingSphere();
+    wake();
+  }, [spots]);
+  const lit = material instanceof THREE.MeshBasicMaterial;
+  return <instancedMesh ref={ref} args={[geometry, material, spots.length]} castShadow={shadows && !lit} receiveShadow={shadows && !lit} frustumCulled={false} />;
+}
+
 /** A thin veil of haze over the far city: a few still sprites, one draw call. */
 function Mist() {
   return (
@@ -652,6 +761,7 @@ export default function TowerScene({ onGiveUp }: { onGiveUp: () => void }) {
       <Suspense fallback={null}>
         <Tower detail={detail} shadows={shadows} />
         <Harbour shadows={shadows} />
+        <HarbourProps shadows={shadows} />
         <Mist />
         <Ready />
       </Suspense>
