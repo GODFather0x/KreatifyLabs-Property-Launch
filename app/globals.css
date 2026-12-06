@@ -688,12 +688,18 @@ dialog.sheet[open] {
   }
 
   .scene-can .homes {
-    --sheet-top: min(44svh, calc(100svh - 30.5rem));
+    /* The model always keeps at least a third of the screen, also on short phones with browser bars showing. */
+    --sheet-top: max(34svh, min(44svh, calc(100svh - 30.5rem)));
     padding-block: 0;
     /* Links to the picker land a little inside the pinned stretch, with the whole sheet on screen. */
     scroll-margin-top: calc(-1 * (var(--header-h) + 1rem) - 10svh);
   }
   .scene-can .picker-panel {
+    /* Solid, not glass: Safari draws the live model through a translucent sticky sheet. */
+    background: var(--bg);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    isolation: isolate;
     position: sticky;
     top: var(--sheet-top);
     padding: 0.875rem 1rem 1rem;
@@ -717,6 +723,23 @@ dialog.sheet[open] {
   }
   .scene-can .no-scene {
     display: none;
+  }
+  @media (max-height: 740px) {
+    .scene-can .picker-panel h2 {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .scene-can .picker-panel h2 + p + div,
+    .scene-can .picker-panel h2 + div {
+      margin-top: 0;
+    }
+    .scene-can .unit-row {
+      min-height: 76px;
+    }
   }
   /* The tower slider rides beside the model, above the sheet. */
   .scene-can .picker-elev {
@@ -903,4 +926,30 @@ html[data-intro="off"] .intro {
 }
 .after-film > section:first-child {
   border-top: 0;
+}
+
+/* Very narrow phones: keep the header on one line and let the picker flow as a plain page. */
+.site-header a {
+  white-space: nowrap;
+}
+@media (max-width: 359px) {
+  .site-header .sound-btn {
+    display: none;
+  }
+  .site-header .btn {
+    padding-inline: 0.9rem;
+  }
+  .scene-can .homes > .container {
+    padding-top: 34svh;
+  }
+  .scene-can .homes > .container::after {
+    display: none;
+  }
+  .scene-can .picker-panel {
+    position: relative;
+    min-height: 0;
+  }
+  .scene-can .picker-elev {
+    display: none;
+  }
 }
