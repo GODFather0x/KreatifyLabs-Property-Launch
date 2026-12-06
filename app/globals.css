@@ -1,32 +1,33 @@
 /*
-  Lane: EXPERIENCE with a PRODUCT picker | Direction: Quiet Hour On The Quay
-  Dials: VARIANCE 7, MOTION 7, DENSITY 2
-  Light serif display type over film, ivory controls, one brass accent. The tower model stays in view while choosing.
+  Lane: EXPERIENCE with a PRODUCT picker | Direction: Morning On The Quay
+  Dials: VARIANCE 7, MOTION 8, DENSITY 2
+  One real-time world: the tower above a hazed harbour in morning light. Scroll moves one camera from the water to the crown,
+  then the same building opens floor by floor. Paper, ink and one bronze accent.
   Open slots and assumptions: fictional development and sample availability, stated in the footer.
 */
 @import "tailwindcss";
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  --bg: #0b100f;
-  --surface: #121917;
-  --surface-raised: #19221f;
-  --text: #f2efe7;
-  --text-muted: #a9aea6;
-  --border: #27322e;
-  --border-strong: #66736c;
-  --accent: #c9aa78;
-  --accent-hover: #d8be93;
-  --accent-contrast: #14110b;
-  --accent-soft: rgb(201 170 120 / 0.14);
-  --accent-text: #d6bb8f;
-  --avail: #6fc7a0;
-  --reserved: #e0b252;
-  --sold: #94a099;
-  --danger: #ff8f7d;
-  --scrim: rgb(4 8 7 / 0.66);
-  --glass: rgb(11 16 15 / 0.72);
+  --bg: #f3f0e9;
+  --surface: #faf8f3;
+  --surface-raised: #ffffff;
+  --text: #1c2320;
+  --text-muted: #566059;
+  --border: #dcd6c9;
+  --border-strong: #868b80;
+  --accent: #8a6a3b;
+  --accent-hover: #74572d;
+  --accent-contrast: #ffffff;
+  --accent-soft: rgb(138 106 59 / 0.12);
+  --accent-text: #76582c;
+  --avail: #1c7a55;
+  --reserved: #99640a;
+  --sold: #6c746f;
+  --danger: #b3261e;
+  --scrim: rgb(28 35 32 / 0.5);
+  --glass: rgb(243 240 233 / 0.8);
 
   /* Poster colours, used before the WebGL scene is ready and when it never loads. */
   --sky-dawn-a: #86b4d6;
@@ -59,7 +60,7 @@
   --radius-md: 10px;
   --radius-lg: 18px;
 
-  --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 30px rgb(0 0 0 / 0.32), 0 30px 80px rgb(0 0 0 / 0.28);
+  --shadow-raised: 0 1px 2px rgb(28 35 32 / 0.06), 0 10px 30px rgb(28 35 32 / 0.1), 0 30px 80px rgb(28 35 32 / 0.1);
 
   --ease-out: cubic-bezier(0.19, 1, 0.22, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
@@ -226,11 +227,42 @@ html[data-tone="dusk"] .poster-dusk {
 .scene-layer canvas {
   display: block;
 }
-html[data-stage="picker"].scene-on .scene-layer {
+.scene-on .scene-layer {
   opacity: 1;
 }
+html[data-stage="after"] .scene-layer {
+  opacity: 0;
+}
+/* The still that stands in for the scene until it is running, and for good where it cannot run. */
+.story-poster {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 1400ms ease;
+}
+.scene-on .story-poster,
+html[data-stage="after"] .story-poster {
+  opacity: 0;
+}
+/* A paper wash under the words so ink stays readable over sky, mist and water. */
+.story-veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgb(243 240 233 / 0.78) 0%, rgb(243 240 233 / 0.42) 30%, rgb(243 240 233 / 0) 54%);
+}
+@media (max-width: 899px) {
+  .story-veil {
+    background: linear-gradient(0deg, rgb(243 240 233 / 0.94) 0%, rgb(243 240 233 / 0.78) 30%, rgb(243 240 233 / 0) 58%);
+  }
+}
 .scene-layer {
-  background: radial-gradient(60% 55% at 68% 50%, #33403c 0%, var(--bg) 100%);
+  /* The sky behind the transparent canvas: clear blue overhead, warm haze at the horizon, a soft sun. */
+  background:
+    radial-gradient(34% 30% at 78% 30%, rgb(255 244 222 / 0.9) 0%, rgb(255 244 222 / 0) 100%),
+    linear-gradient(180deg, #6fa3d4 0%, #a9c9e4 36%, #dfe6ea 60%, #dfe6ea 100%);
 }
 
 /* Film stage */
@@ -381,7 +413,7 @@ html[data-stage="after"] .sky-veil {
 }
 @media (hover: hover) and (pointer: fine) {
   .btn-primary:not([disabled]):hover {
-    background: #ffffff;
+    background: #000000;
   }
   .btn-ghost:not([disabled]):hover {
     border-color: var(--text);
@@ -590,7 +622,7 @@ dialog.sheet[open] {
   width: 100%;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  background: rgb(11 16 15 / 0.88);
+  background: rgb(243 240 233 / 0.9);
   -webkit-backdrop-filter: saturate(150%) blur(20px);
   backdrop-filter: saturate(150%) blur(20px);
   box-shadow: var(--shadow-raised);
@@ -922,7 +954,7 @@ html[data-intro="off"] .intro {
 .after-film {
   position: relative;
   border-radius: 2rem 2rem 0 0;
-  box-shadow: 0 -30px 60px rgb(0 0 0 / 0.35);
+  box-shadow: 0 -30px 60px rgb(28 35 32 / 0.12);
 }
 .after-film > section:first-child {
   border-top: 0;
@@ -952,4 +984,12 @@ html[data-intro="off"] .intro {
   .scene-can .picker-elev {
     display: none;
   }
+}
+
+/* Story chapters fade with scroll; the transition only smooths the last step when scrolling stops. */
+[data-hero],
+.story-beat {
+  transition:
+    opacity 300ms ease,
+    transform 500ms var(--ease-out);
 }

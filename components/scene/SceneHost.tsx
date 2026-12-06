@@ -15,7 +15,7 @@ function canRun3D(): boolean {
 }
 
 /**
- * Loads the WebGL scene once the visitor scrolls toward the picker. People who ask for reduced motion or data saving,
+ * Loads the WebGL scene once the page has settled. People who ask for reduced motion or data saving,
  * and browsers without WebGL 2, keep the drawn poster instead.
  */
 export default function SceneHost() {
@@ -33,24 +33,29 @@ export default function SceneHost() {
         })
         .catch(() => document.documentElement.classList.remove("scene-can"));
     };
-    // The model is only seen in the picker, so three.js waits until the visitor is on the way there.
-    // A deep link to a floor or home, or a restored scroll position, starts it straight away.
-    const near = () => window.scrollY > window.innerHeight * 2 || /[?&](floor|home)=/.test(window.location.search) || window.location.hash === "#homes";
-    const onScroll = () => {
-      if (!near()) return;
-      window.removeEventListener("scroll", onScroll);
+    // The model is the backdrop from the first screen, so it starts once the page has loaded and gone quiet.
+    // A scroll, a deep link to a floor or home, or a restored position starts it straight away.
+    let timer = 0;
+    let begun = false;
+    const begin = () => {
+      if (begun) return;
+      begun = true;
+      window.clearTimeout(timer);
+      window.removeEventListener("scroll", begin);
       start();
     };
     const idle = () => {
-      if (near()) start();
-      else window.addEventListener("scroll", onScroll, { passive: true });
+      if (window.scrollY > 8 || /[?&](floor|home)=/.test(window.location.search) || window.location.hash === "#homes") begin();
+      else timer = window.setTimeout(begin, 700);
     };
+    window.addEventListener("scroll", begin, { passive: true });
     if (document.readyState === "complete") idle();
     else window.addEventListener("load", idle, { once: true });
     return () => {
       cancelled = true;
+      window.clearTimeout(timer);
       window.removeEventListener("load", idle);
-      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("scroll", begin);
     };
   }, []);
 

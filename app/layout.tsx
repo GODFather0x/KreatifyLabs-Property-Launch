@@ -17,14 +17,15 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#0b100f",
+  themeColor: "#a9c8e2",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" data-tone="dusk" data-stage="hero" suppressHydrationWarning>
+    <html lang="en" data-stage="hero" suppressHydrationWarning>
       <head>
-        <link rel="preload" as="image" href={asset("/film/approach.webp")} fetchPriority="high" />
+        <link rel="preload" as="image" href={asset("/poster/quay-wide.webp")} media="(min-width: 900px)" fetchPriority="high" />
+        <link rel="preload" as="image" href={asset("/poster/quay-tall.webp")} media="(max-width: 899px)" fetchPriority="high" />
         <script dangerouslySetInnerHTML={{ __html: INTRO_ONCE }} />
       </head>
       <body>{children}</body>

@@ -45,7 +45,7 @@ export default function Home() {
       <SceneHost />
       {/* Without JavaScript the film stage becomes a plain page: one still, then every text block in order. */}
       <noscript>
-        <style>{`#journey{height:auto!important}#journey>div{position:static;height:auto;padding-block:6rem 3rem}#journey [data-layer]:not(:first-child){display:none}#journey [data-layer]:first-child{position:relative;height:62svh}#journey video{display:none}.film-text{position:relative!important;inset:auto!important;opacity:1!important;transform:none!important;padding-block:2rem}.hero-line>span,.rise{animation:none!important}`}</style>
+        <style>{`.hero-line>span,.rise{animation:none!important}#journey{height:auto!important}#journey>div{position:static!important;height:auto!important}#journey [data-beat]{position:static!important;opacity:1!important;transform:none!important;padding-block:3rem}.story-poster{position:absolute!important;height:100svh!important}`}</style>
       </noscript>
 
       <header className="site-header sky-zone" data-ui>
