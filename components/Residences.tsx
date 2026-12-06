@@ -19,6 +19,7 @@ import FloorPlan from "./FloorPlan";
 import StatusMark from "./StatusMark";
 import EnquiryDialog from "./EnquiryDialog";
 import RevealHeading from "./RevealHeading";
+import { calm } from "@/lib/motion";
 
 const BED_OPTIONS: { value: BedFilter; label: string; name: string }[] = [
   { value: "all", label: "All", name: "homes" },
@@ -35,10 +36,14 @@ function Chevron({ up }: { up: boolean }) {
   );
 }
 
+const pinnedSheet = () =>
+  window.matchMedia("(max-width: 899px)").matches && document.documentElement.classList.contains("scene-can");
+
 export default function Residences() {
   const [{ floor, unitId, beds, availableOnly }, update] = useUrlState();
   const [enquiring, setEnquiring] = useState(false);
   const detail = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLUListElement>(null);
 
   const matches = useMemo(() => {
     const out: Record<number, number> = {};
@@ -75,7 +80,9 @@ export default function Residences() {
 
   const select = (id: string) => {
     update({ unitId: id });
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // On the pinned phone sheet the detail is already in view; scrolling the page would unpin it.
+    if (pinnedSheet()) return;
+    const reduce = calm();
     requestAnimationFrame(() => detail.current?.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" }));
   };
 
@@ -89,18 +96,28 @@ export default function Residences() {
     touchScene();
   }, [floor, units, selected, beds, availableOnly, update]);
 
+  /* Phone: keep the chosen home's card in view in the sideways list, also when it was picked on the model. */
+  useEffect(() => {
+    const row = list.current;
+    if (!row || !selected || row.scrollWidth <= row.clientWidth) return;
+    const card = row.querySelector<HTMLElement>(`[data-unit="${selected.id}"]`);
+    if (!card) return;
+    const reduce = calm();
+    row.scrollTo({ left: card.offsetLeft - row.offsetLeft - 16, behavior: reduce ? "auto" : "smooth" });
+  }, [selected]);
+
   return (
-    <section id="homes" aria-labelledby="homes-title" className="relative z-10 pb-[var(--section)] pt-[52svh] md:pt-[16svh]">
+    <section id="homes" aria-labelledby="homes-title" className="homes">
       <div className="container">
-        <div className="picker-panel p-5 sm:p-7" data-ui>
+        <div className="picker-panel" data-ui>
           <RevealHeading id="homes-title" text="Open any floor" className="text-[length:var(--text-2xl)] leading-[1.04]" />
-          <p className="mt-3 text-muted">
+          <p className="only-wide mt-3 text-muted">
             Pick a floor and the tower lifts apart to show its homes. Tap a home in the building or in the list.
           </p>
 
-          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
+          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3 min-[900px]:mt-6 min-[900px]:gap-x-5">
             <div role="group" aria-labelledby="beds-label" className="flex items-center gap-3">
-              <span id="beds-label" className="ui text-[length:var(--text-sm)] font-medium">
+              <span id="beds-label" className="ui text-[length:var(--text-sm)] font-medium max-[899px]:sr-only">
                 Bedrooms
               </span>
               <div className="flex w-fit gap-1 rounded-full border border-line-strong p-1">
@@ -124,15 +141,15 @@ export default function Residences() {
                 checked={availableOnly}
                 onChange={(event) => update({ availableOnly: event.target.checked })}
               />
-              Available only
+              Available<span className="max-[899px]:sr-only"> only</span>
             </label>
           </div>
-          <p className="ui nums mt-3 text-[length:var(--text-sm)] text-muted" data-testid="match-summary">
+          <p className="only-wide ui nums mt-3 text-[length:var(--text-sm)] text-muted" data-testid="match-summary">
             {totalMatches} available {bedName} on {floorsWithMatches} floors
           </p>
 
-          <div className="picker-grid mt-6">
-            <div className="row-span-2 h-[19rem]">
+          <div className="picker-grid mt-4 min-[900px]:mt-6">
+            <div className="picker-elev">
               <Elevation floor={floor} matches={matches} onChange={goToFloor} />
             </div>
 
@@ -158,9 +175,9 @@ export default function Residences() {
 
             <div>
               {listed.length > 0 ? (
-                <ul className="grid gap-1">
+                <ul ref={list} className="unit-list grid gap-1">
                   {listed.map((unit) => (
-                    <li key={unit.id}>
+                    <li key={unit.id} data-unit={unit.id}>
                       <button type="button" className="unit-row" aria-pressed={unit.id === selected?.id} onClick={() => select(unit.id)}>
                         <span className="ui nums text-[length:var(--text-lg)] font-semibold">{unit.id}</span>
                         <span className="ui text-[length:var(--text-sm)] text-muted">
@@ -193,20 +210,24 @@ export default function Residences() {
           <div className="no-scene mt-6">
             <FloorPlan floor={floor} units={units} selectedId={selected?.id ?? null} isMatch={isMatch} onSelect={select} />
           </div>
-          <p className="ui mt-4 flex flex-wrap gap-x-5 gap-y-1 text-[length:var(--text-sm)] text-muted">
+          <p className="only-wide ui mt-4 flex flex-wrap gap-x-5 gap-y-1 text-[length:var(--text-sm)] text-muted">
             <StatusMark status="available" />
             <StatusMark status="reserved" />
             <StatusMark status="sold" />
           </p>
 
-          <div ref={detail} className="mt-6 scroll-mt-24">
+          <div ref={detail} className="mt-3 scroll-mt-24 min-[900px]:mt-6">
             {selected ? (
-              <div className="rounded-[var(--radius-md)] border border-line bg-surface p-5" data-testid="detail">
+              <div className="rounded-[var(--radius-md)] border border-line bg-surface p-4 min-[900px]:p-5" data-testid="detail">
                 <div className="flex items-baseline justify-between gap-3">
                   <h3 className="nums text-[length:var(--text-xl)] leading-tight">Home {selected.id}</h3>
                   <StatusMark status={selected.status} />
                 </div>
-                <dl className="ui nums mt-4 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-[length:var(--text-sm)]">
+                <p className="only-phone ui nums mt-1 text-[length:var(--text-sm)] text-muted">
+                  {selected.beds} bed, {selected.areaM2} m², faces {selected.aspect.toLowerCase()}.{" "}
+                  <span className="font-medium text-ink">{formatPrice(selected.price)}</span>
+                </p>
+                <dl className="only-wide ui nums mt-4 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-[length:var(--text-sm)]">
                   <dt className="text-muted">Floor</dt>
                   <dd className="text-right font-medium">{selected.floor}</dd>
                   <dt className="text-muted">Bedrooms</dt>
@@ -219,8 +240,8 @@ export default function Residences() {
                   <dd className="text-right text-[length:var(--text-base)] font-semibold">{formatPrice(selected.price)}</dd>
                 </dl>
                 {selected.status === "sold" ? (
-                  <div className="mt-5">
-                    <p className="text-muted">This home has been sold.</p>
+                  <div className="mt-3 min-[900px]:mt-5">
+                    <p className="only-wide text-muted">This home has been sold.</p>
                     {nearestAvailable ? (
                       <button
                         type="button"
@@ -232,15 +253,15 @@ export default function Residences() {
                     ) : null}
                   </div>
                 ) : (
-                  <button type="button" className="btn btn-primary mt-5 w-full" onClick={() => setEnquiring(true)}>
+                  <button type="button" className="btn btn-primary mt-3 w-full min-[900px]:mt-5" onClick={() => setEnquiring(true)}>
                     {selected.status === "reserved" ? "Join the waiting list" : `Book a viewing of ${selected.id}`}
                   </button>
                 )}
               </div>
             ) : (
-              <div className="rounded-[var(--radius-md)] border border-dashed border-line-strong p-5">
+              <div className="rounded-[var(--radius-md)] border border-dashed border-line-strong p-4 min-[900px]:p-5">
                 <p className="ui font-medium">No home selected yet</p>
-                <p className="mt-1 text-muted">Pick one to see its size, aspect and guide price.</p>
+                <p className="mt-1 text-muted">Pick one to see its price and book a viewing.</p>
               </div>
             )}
           </div>

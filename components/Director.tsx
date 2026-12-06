@@ -31,10 +31,12 @@ export default function Director() {
       const picker = h.top < vh * 0.55 && h.bottom > vh * 0.25;
       scene.progress = progress;
       scene.mode = picker ? "picker" : "story";
-      scene.active = picker;
-      root.dataset.stage = h.bottom <= vh * 0.6 ? "after" : picker ? "picker" : progress < 0.06 ? "hero" : "story";
+      const after = h.bottom <= vh * 0.6;
+      // The scene is the backdrop for the whole story and the picker, and rests once the page moves on.
+      scene.active = !after;
+      root.dataset.stage = after ? "after" : picker ? "picker" : progress < 0.06 ? "hero" : "story";
       root.classList.toggle("past-hero", window.scrollY > 40);
-      const storyFloor = Math.round(1 + clamp((progress - 0.5) / 0.46) * (TOWER.floors - 1));
+      const storyFloor = Math.round(1 + clamp((progress - 0.34) / 0.62) * (TOWER.floors - 1));
       const floor = picker ? scene.floor : storyFloor;
       const label = floor <= 1 ? "G" : String(floor);
       if (lift && label !== lastFloor) {

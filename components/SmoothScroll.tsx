@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect } from "react";
+import { calm } from "@/lib/motion";
 
 /** Inertia scrolling for mouse and trackpad only. Touch and reduced-motion users keep native scroll. */
 export default function SmoothScroll() {
   useEffect(() => {
     const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduce = calm();
     if (!fine || reduce) return;
 
     let stop: (() => void) | undefined;

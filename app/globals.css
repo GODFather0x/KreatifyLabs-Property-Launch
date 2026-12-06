@@ -1,32 +1,33 @@
 /*
-  Lane: EXPERIENCE with a PRODUCT picker | Direction: One Take, Quay To Crown
-  Dials: VARIANCE 8, MOTION 8, DENSITY 3
-  The scene sets the mood: the interface starts in daylight ink and turns to dusk as the story climbs.
+  Lane: EXPERIENCE with a PRODUCT picker | Direction: Morning On The Quay
+  Dials: VARIANCE 7, MOTION 8, DENSITY 2
+  One real-time world: the tower above a hazed harbour in morning light. Scroll moves one camera from the water to the crown,
+  then the same building opens floor by floor. Paper, ink and one bronze accent.
   Open slots and assumptions: fictional development and sample availability, stated in the footer.
 */
 @import "tailwindcss";
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  --bg: #0d1413;
-  --surface: #141e1c;
-  --surface-raised: #1b2826;
-  --text: #edf1ec;
-  --text-muted: #a9b6ae;
-  --border: #2c3b37;
-  --border-strong: #6c7e76;
-  --accent: #f0703a;
-  --accent-hover: #f58a5c;
-  --accent-contrast: #1a0b04;
-  --accent-soft: rgb(240 112 58 / 0.18);
-  --accent-text: #f0703a;
-  --avail: #58c79a;
-  --reserved: #e0b252;
-  --sold: #94a099;
-  --danger: #ff8f7d;
-  --scrim: rgb(4 8 7 / 0.66);
-  --glass: rgb(13 20 19 / 0.74);
+  --bg: #f3f0e9;
+  --surface: #faf8f3;
+  --surface-raised: #ffffff;
+  --text: #1c2320;
+  --text-muted: #566059;
+  --border: #dcd6c9;
+  --border-strong: #868b80;
+  --accent: #8a6a3b;
+  --accent-hover: #74572d;
+  --accent-contrast: #ffffff;
+  --accent-soft: rgb(138 106 59 / 0.12);
+  --accent-text: #76582c;
+  --avail: #1c7a55;
+  --reserved: #99640a;
+  --sold: #6c746f;
+  --danger: #b3261e;
+  --scrim: rgb(28 35 32 / 0.5);
+  --glass: rgb(243 240 233 / 0.8);
 
   /* Poster colours, used before the WebGL scene is ready and when it never loads. */
   --sky-dawn-a: #86b4d6;
@@ -42,7 +43,8 @@
   --water: #1b3a45;
   --sun: #fff2da;
 
-  --font-display: "Bricolage Grotesque Variable", "Trebuchet MS", "Segoe UI", sans-serif;
+  --font-display: "Newsreader Variable", Georgia, "Times New Roman", serif;
+  --font-ui: "Bricolage Grotesque Variable", "Trebuchet MS", "Segoe UI", sans-serif;
   --font-body: "Newsreader Variable", Georgia, "Times New Roman", serif;
 
   --text-xs: 0.8125rem;
@@ -50,22 +52,22 @@
   --text-base: 1.0625rem;
   --text-lg: 1.25rem;
   --text-xl: 1.625rem;
-  --text-2xl: clamp(2rem, 1.3rem + 2.6vw, 3.25rem);
-  --text-hero: clamp(2.5rem, 1.2rem + 5vw, 5rem);
-  --text-display: clamp(3rem, 1rem + 7.4vw, 7.25rem);
+  --text-2xl: clamp(2rem, 1.2rem + 3vw, 3.5rem);
+  --text-hero: clamp(2.5rem, 1.2rem + 4.6vw, 4.75rem);
+  --text-display: clamp(2.875rem, 1rem + 6.6vw, 6.75rem);
 
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 18px;
 
-  --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 30px rgb(0 0 0 / 0.32), 0 30px 80px rgb(0 0 0 / 0.28);
+  --shadow-raised: 0 1px 2px rgb(28 35 32 / 0.06), 0 10px 30px rgb(28 35 32 / 0.1), 0 30px 80px rgb(28 35 32 / 0.1);
 
   --ease-out: cubic-bezier(0.19, 1, 0.22, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --dur-fast: 150ms;
   --dur-ui: 220ms;
   --dur-tone: 700ms;
-  --dur-reveal: 1100ms;
+  --dur-reveal: 1500ms;
 
   --container: 1320px;
   --gutter: clamp(1.25rem, 4vw, 3.5rem);
@@ -102,7 +104,8 @@ html[data-tone="day"] .sky-zone {
   --color-reserved: var(--reserved);
   --color-sold: var(--sold);
   --color-danger: var(--danger);
-  --font-display: "Bricolage Grotesque Variable", "Trebuchet MS", "Segoe UI", sans-serif;
+  --font-display: "Newsreader Variable", Georgia, "Times New Roman", serif;
+  --font-ui: "Bricolage Grotesque Variable", "Trebuchet MS", "Segoe UI", sans-serif;
   --font-body: "Newsreader Variable", Georgia, "Times New Roman", serif;
   --radius-sm: 6px;
   --radius-md: 10px;
@@ -130,11 +133,11 @@ h1,
 h2,
 h3 {
   font-family: var(--font-display);
-  font-weight: 650;
+  font-weight: 320;
   color: var(--text);
   text-wrap: balance;
   overflow-wrap: anywhere;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.022em;
 }
 
 p,
@@ -144,7 +147,7 @@ li {
 }
 
 .ui {
-  font-family: var(--font-display);
+  font-family: var(--font-ui);
 }
 .nums {
   font-variant-numeric: tabular-nums;
@@ -183,7 +186,7 @@ li {
   color: var(--text);
   padding: 0.75rem 1rem;
   border-radius: var(--radius-md);
-  font-family: var(--font-display);
+  font-family: var(--font-ui);
 }
 .skip:focus-visible {
   transform: none;
@@ -224,23 +227,79 @@ html[data-tone="dusk"] .poster-dusk {
 .scene-layer canvas {
   display: block;
 }
-html[data-stage="picker"].scene-on .scene-layer {
+.scene-on .scene-layer {
   opacity: 1;
 }
+html[data-stage="after"] .scene-layer {
+  opacity: 0;
+}
+/* The still that stands in for the scene until it is running, and for good where it cannot run. */
+.story-poster {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 1400ms ease;
+}
+.scene-on .story-poster,
+html[data-stage="after"] .story-poster {
+  opacity: 0;
+}
+/* A paper wash under the words so ink stays readable over sky, mist and water. */
+.story-veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgb(243 240 233 / 0.78) 0%, rgb(243 240 233 / 0.42) 30%, rgb(243 240 233 / 0) 54%);
+}
+@media (max-width: 899px) {
+  .story-veil {
+    background: linear-gradient(0deg, rgb(243 240 233 / 0.94) 0%, rgb(243 240 233 / 0.78) 30%, rgb(243 240 233 / 0) 58%);
+  }
+}
 .scene-layer {
-  background: radial-gradient(60% 55% at 68% 50%, #33403c 0%, var(--bg) 100%);
+  /* The sky behind the transparent canvas: clear blue overhead, warm haze at the horizon, a soft sun. */
+  background:
+    radial-gradient(34% 30% at 78% 30%, rgb(255 244 222 / 0.9) 0%, rgb(255 244 222 / 0) 100%),
+    linear-gradient(180deg, #6fa3d4 0%, #a9c9e4 36%, #dfe6ea 60%, #dfe6ea 100%);
 }
 
 /* Film stage */
 .film-shade {
   background:
     linear-gradient(180deg, rgb(6 9 9 / 0.5) 0%, transparent 22%),
-    linear-gradient(0deg, rgb(6 9 9 / 0.9) 0%, rgb(6 9 9 / 0.45) 38%, transparent 66%);
+    linear-gradient(0deg, rgb(5 8 8 / 0.92) 0%, rgb(5 8 8 / 0.5) 36%, transparent 68%),
+    radial-gradient(120% 90% at 50% 40%, transparent 55%, rgb(5 8 8 / 0.42) 100%);
+}
+/* Static grain over the film: it hides compression softness and costs no frames. */
+.film-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.11;
+  mix-blend-mode: overlay;
+  pointer-events: none;
 }
 .film-text {
   transition:
-    opacity 600ms ease,
-    transform 900ms var(--ease-out);
+    opacity 900ms ease,
+    transform 1400ms var(--ease-out);
+}
+.dip-line {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1rem;
+  padding-inline: var(--gutter);
+  text-align: center;
+}
+.dip-line p:first-child {
+  font-family: var(--font-display);
+  font-weight: 320;
+  font-size: var(--text-hero);
+  line-height: 1;
+  letter-spacing: -0.022em;
 }
 .film-text[data-on="false"] {
   opacity: 0;
@@ -321,9 +380,10 @@ html[data-stage="after"] .sky-veil {
   padding: 0.75rem 1.35rem;
   border-radius: 999px;
   border: 1px solid transparent;
-  font-family: var(--font-display);
+  font-family: var(--font-ui);
   font-size: var(--text-sm);
-  font-weight: 620;
+  font-weight: 540;
+  letter-spacing: 0.005em;
   line-height: 1.2;
   cursor: pointer;
   touch-action: manipulation;
@@ -338,8 +398,8 @@ html[data-stage="after"] .sky-veil {
   transform: scale(0.97);
 }
 .btn-primary {
-  background: var(--accent);
-  color: var(--accent-contrast);
+  background: var(--text);
+  color: var(--bg);
 }
 .btn-ghost {
   background: transparent;
@@ -353,7 +413,7 @@ html[data-stage="after"] .sky-veil {
 }
 @media (hover: hover) and (pointer: fine) {
   .btn-primary:not([disabled]):hover {
-    background: var(--accent-hover);
+    background: #000000;
   }
   .btn-ghost:not([disabled]):hover {
     border-color: var(--text);
@@ -371,10 +431,20 @@ html[data-stage="after"] .sky-veil {
   animation: unmask var(--dur-reveal) var(--ease-out) both;
 }
 .hero-line:nth-child(2) > span {
-  animation-delay: 90ms;
+  animation-delay: 120ms;
 }
 .hero-line:nth-child(3) > span {
-  animation-delay: 180ms;
+  animation-delay: 240ms;
+}
+/* On a first visit the headline waits for the curtain. */
+html:not([data-intro="off"]) .hero-line > span {
+  animation-delay: 1500ms;
+}
+html:not([data-intro="off"]) .hero-line:nth-child(2) > span {
+  animation-delay: 1620ms;
+}
+html:not([data-intro="off"]) .rise {
+  animation-delay: 1900ms;
 }
 @keyframes unmask {
   from {
@@ -448,14 +518,15 @@ html:not([data-stage]) .lift {
 }
 .lift-readout {
   text-align: right;
-  font-family: var(--font-display);
+  font-family: var(--font-ui);
   line-height: 1;
   color: var(--text);
 }
 .lift-readout strong {
   display: block;
+  font-family: var(--font-display);
   font-size: clamp(2.5rem, 1.5rem + 3vw, 4.5rem);
-  font-weight: 700;
+  font-weight: 300;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.03em;
 }
@@ -482,7 +553,7 @@ html:not([data-stage]) .lift {
 }
 .field label,
 .field legend {
-  font-family: var(--font-display);
+  font-family: var(--font-ui);
   font-size: var(--text-sm);
   font-weight: 550;
 }
@@ -494,7 +565,7 @@ html:not([data-stage]) .lift {
   border: 1px solid var(--border-strong);
   background: var(--surface-raised);
   color: var(--text);
-  font-family: var(--font-display);
+  font-family: var(--font-ui);
   font-size: 1rem;
   transition: border-color var(--dur-fast) ease;
 }
@@ -504,7 +575,7 @@ html:not([data-stage]) .lift {
 }
 .error {
   color: var(--danger);
-  font-family: var(--font-display);
+  font-family: var(--font-ui);
   font-size: var(--text-sm);
 }
 
@@ -551,7 +622,7 @@ dialog.sheet[open] {
   width: 100%;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  background: rgb(13 20 19 / 0.9);
+  background: rgb(243 240 233 / 0.9);
   -webkit-backdrop-filter: saturate(150%) blur(20px);
   backdrop-filter: saturate(150%) blur(20px);
   box-shadow: var(--shadow-raised);
@@ -559,6 +630,12 @@ dialog.sheet[open] {
 @media (min-width: 900px) {
   .picker-panel {
     width: min(33rem, 42vw);
+    padding: 1.75rem;
+  }
+}
+@media (max-width: 899px) {
+  .picker-panel {
+    padding: 1.25rem;
   }
 }
 .picker-grid {
@@ -566,14 +643,148 @@ dialog.sheet[open] {
   grid-template-columns: 76px minmax(0, 1fr);
   gap: 1rem 1.25rem;
 }
-/* On narrow screens the list takes the full width under the tower slider and floor heading. */
-@media (max-width: 639px) {
-  .picker-grid > :first-child {
+.picker-elev {
+  grid-row: span 2;
+  height: 19rem;
+}
+.homes {
+  position: relative;
+  z-index: 10;
+  padding-top: 16svh;
+  padding-bottom: var(--section);
+}
+.only-phone {
+  display: none;
+}
+
+/*
+  Phones and narrow windows: the model owns the top of the screen and the picker is a sheet pinned under it,
+  so choosing a floor or a home never hides the building. Applies when the 3D model can run.
+*/
+@media (max-width: 899px) {
+  .only-phone {
+    display: revert;
+  }
+  .only-wide {
+    display: none !important;
+  }
+  .homes {
+    padding-top: 3rem;
+  }
+  .picker-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+  .picker-elev {
     grid-row: auto;
     height: 9.5rem;
+    width: 76px;
   }
-  .picker-grid > :last-child {
-    grid-column: 1 / -1;
+  .unit-list {
+    display: flex;
+    gap: 0.5rem;
+    margin-inline: -1rem;
+    padding-inline: 1rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1rem;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .unit-list::-webkit-scrollbar {
+    display: none;
+  }
+  .unit-list > li {
+    flex: 0 0 min(64%, 15rem);
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+  .unit-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "id status" "meta meta";
+    align-items: start;
+    gap: 0.25rem 0.5rem;
+    min-height: 84px;
+    padding: 0.6rem 0.8rem;
+    border-color: var(--border);
+    background: var(--surface);
+  }
+  .unit-row > :nth-child(1) {
+    grid-area: id;
+  }
+  .unit-row > :nth-child(2) {
+    grid-area: meta;
+  }
+  .unit-row > :nth-child(3) {
+    grid-area: status;
+  }
+
+  .scene-can .homes {
+    /* The model always keeps at least a third of the screen, also on short phones with browser bars showing. */
+    --sheet-top: max(34svh, min(44svh, calc(100svh - 30.5rem)));
+    padding-block: 0;
+    /* Links to the picker land a little inside the pinned stretch, with the whole sheet on screen. */
+    scroll-margin-top: calc(-1 * (var(--header-h) + 1rem) - 10svh);
+  }
+  .scene-can .picker-panel {
+    /* Solid, not glass: Safari draws the live model through a translucent sticky sheet. */
+    background: var(--bg);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    isolation: isolate;
+    position: sticky;
+    top: var(--sheet-top);
+    padding: 0.875rem 1rem 1rem;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-bottom: 0;
+    min-height: calc(100svh - var(--sheet-top));
+  }
+  /* The sheet sticks inside this box, so the box carries the room above it and the scroll it stays pinned for. */
+  .scene-can .homes > .container {
+    padding-inline: 0;
+    padding-top: var(--sheet-top);
+  }
+  /* Sticky elements stay inside the content box, so the pinned stretch has to be content, not padding. */
+  .scene-can .homes > .container::after {
+    content: "";
+    display: block;
+    height: 46svh;
+  }
+  .scene-can .picker-panel h2 {
+    font-size: var(--text-xl);
+  }
+  .scene-can .no-scene {
+    display: none;
+  }
+  @media (max-height: 740px) {
+    .scene-can .picker-panel h2 {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .scene-can .picker-panel h2 + p + div,
+    .scene-can .picker-panel h2 + div {
+      margin-top: 0;
+    }
+    .scene-can .unit-row {
+      min-height: 76px;
+    }
+  }
+  /* The tower slider rides beside the model, above the sheet. */
+  .scene-can .picker-elev {
+    position: absolute;
+    left: 0.75rem;
+    bottom: calc(100% + 0.75rem);
+    width: 60px;
+    height: min(28svh, 15rem);
+    padding: 0.35rem 0.25rem;
+    border-radius: var(--radius-md);
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
   }
 }
 
@@ -582,7 +793,7 @@ dialog.sheet[open] {
   min-width: 44px;
   padding: 0 0.875rem;
   border-radius: 999px;
-  font-family: var(--font-display);
+  font-family: var(--font-ui);
   font-size: var(--text-sm);
   font-weight: 550;
   color: var(--text);
@@ -656,10 +867,11 @@ dialog.sheet[open] {
   contain-intrinsic-size: auto 900px;
 }
 
+/* Reduced motion is honoured unless the visitor chose "Play motion" in the header (html.motion-ok). */
 @media (prefers-reduced-motion: reduce) {
-  *:not([data-essential-motion]),
-  *:not([data-essential-motion])::before,
-  *:not([data-essential-motion])::after {
+  html:not(.motion-ok) *:not([data-essential-motion]),
+  html:not(.motion-ok) *:not([data-essential-motion])::before,
+  html:not(.motion-ok) *:not([data-essential-motion])::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
@@ -668,24 +880,74 @@ dialog.sheet[open] {
 }
 
 /* ---------- Opening, sound and section joins ---------- */
+/* A short curtain on the first visit of a session: wordmark, a rule that draws, then it lifts. CSS only. */
 .intro {
   position: fixed;
   inset: 0;
   z-index: 200;
   display: grid;
-  grid-template-rows: auto 1fr auto;
-  justify-items: start;
-  padding: clamp(1.25rem, 4vw, 3.5rem);
+  place-content: center;
+  justify-items: center;
+  gap: 1.1rem;
   background: var(--bg);
   color: var(--text);
+  pointer-events: none;
+  animation: intro-lift 1000ms var(--ease-in-out) 1250ms both;
 }
-.intro-count {
-  align-self: end;
+html[data-intro="off"] .intro {
+  display: none;
+}
+.intro-mark {
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: clamp(7rem, 30vw, 22rem);
-  line-height: 0.82;
-  letter-spacing: -0.05em;
+  font-weight: 300;
+  font-size: clamp(2.25rem, 1.4rem + 3.4vw, 4rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  animation: rise 900ms var(--ease-out) 80ms both;
+}
+.intro-rule {
+  width: min(14rem, 46vw);
+  height: 1px;
+  background: var(--accent);
+  transform-origin: left;
+  animation: intro-rule 1000ms var(--ease-in-out) 200ms both;
+}
+.intro-place {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  animation: rise 900ms var(--ease-out) 320ms both;
+}
+@keyframes intro-rule {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes intro-lift {
+  to {
+    transform: translateY(-100%);
+    visibility: hidden;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not(.motion-ok) .intro {
+    display: none;
+  }
+}
+.motion-toggle {
+  min-height: 2.75rem;
+  padding-inline: 1rem;
+  font-size: var(--text-sm);
+}
+@media (max-width: 520px) {
+  .motion-toggle {
+    position: fixed;
+    left: var(--gutter);
+    bottom: 1rem;
+    z-index: 45;
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+  }
 }
 .sound-btn[aria-pressed="true"] {
   border-color: var(--accent);
@@ -709,8 +971,42 @@ dialog.sheet[open] {
 .after-film {
   position: relative;
   border-radius: 2rem 2rem 0 0;
-  box-shadow: 0 -30px 60px rgb(0 0 0 / 0.35);
+  box-shadow: 0 -30px 60px rgb(28 35 32 / 0.12);
 }
 .after-film > section:first-child {
   border-top: 0;
+}
+
+/* Very narrow phones: keep the header on one line and let the picker flow as a plain page. */
+.site-header a {
+  white-space: nowrap;
+}
+@media (max-width: 359px) {
+  .site-header .sound-btn {
+    display: none;
+  }
+  .site-header .btn {
+    padding-inline: 0.9rem;
+  }
+  .scene-can .homes > .container {
+    padding-top: 34svh;
+  }
+  .scene-can .homes > .container::after {
+    display: none;
+  }
+  .scene-can .picker-panel {
+    position: relative;
+    min-height: 0;
+  }
+  .scene-can .picker-elev {
+    display: none;
+  }
+}
+
+/* Story chapters fade with scroll; the transition only smooths the last step when scrolling stops. */
+[data-hero],
+.story-beat {
+  transition:
+    opacity 300ms ease,
+    transform 500ms var(--ease-out);
 }

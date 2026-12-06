@@ -101,7 +101,7 @@ export default function Elevation({ floor, matches, onChange }: Props) {
             y={rowY(n) + 10}
             textAnchor="end"
             fontSize="9"
-            fontFamily="var(--font-display)"
+            fontFamily="var(--font-ui)"
             fill="var(--text-muted)"
           >
             {n}

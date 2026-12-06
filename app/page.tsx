@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import MotionToggle from "@/components/MotionToggle";
 import SmoothScroll from "@/components/SmoothScroll";
 import Director from "@/components/Director";
 import SceneHost from "@/components/scene/SceneHost";
@@ -7,6 +9,7 @@ import Sound from "@/components/Sound";
 import RevealHeading from "@/components/RevealHeading";
 import Residences from "@/components/Residences";
 import { TOWER } from "@/lib/tower";
+import { asset } from "@/lib/site";
 
 const INCLUDED = [
   { term: "Ceilings", detail: "2.7 metres clear in every living room and bedroom." },
@@ -43,12 +46,12 @@ export default function Home() {
       <SceneHost />
       {/* Without JavaScript the film stage becomes a plain page: one still, then every text block in order. */}
       <noscript>
-        <style>{`#journey{height:auto!important}#journey>div{position:static;height:auto;padding-block:6rem 3rem}#journey [data-layer]:not(:first-child){display:none}.film-text{position:relative!important;inset:auto!important;opacity:1!important;transform:none!important;padding-block:2rem}.hero-line>span,.rise{animation:none!important}.intro{display:none}`}</style>
+        <style>{`.hero-line>span,.rise{animation:none!important}#journey{height:auto!important}#journey>div{position:static!important;height:auto!important}#journey [data-beat]{position:static!important;opacity:1!important;transform:none!important;padding-block:3rem}.story-poster{position:absolute!important;height:100svh!important}`}</style>
       </noscript>
 
       <header className="site-header sky-zone" data-ui>
         <div className="container flex h-[var(--header-h)] items-center justify-between gap-4">
-          <a href="#journey" className="ui flex min-h-11 items-center text-[length:var(--text-lg)] font-bold tracking-tight text-ink">
+          <a href="#journey" className="flex min-h-11 items-center font-[family-name:var(--font-display)] text-[length:var(--text-xl)] font-light tracking-tight text-ink">
             {TOWER.name}
           </a>
           <nav aria-label="Sections" className="ui hidden items-center gap-1 text-[length:var(--text-sm)] font-medium text-ink md:flex">
@@ -63,6 +66,7 @@ export default function Home() {
             </a>
           </nav>
           <div className="flex items-center gap-2">
+            <MotionToggle />
             <Sound />
             <a href="#homes" className="btn btn-primary !min-h-11 !py-2">
               Choose a floor
@@ -84,8 +88,12 @@ export default function Home() {
       <main id="main" className="relative z-10">
         <Journey />
 
-        <Residences />
+        {/* Its own boundary, so the picker hydrates in a separate task from the film stage. */}
+        <Suspense>
+          <Residences />
+        </Suspense>
 
+        <Suspense>
         <div className="after-film bg-bg">
           <section id="included" aria-labelledby="included-title" className="defer-paint border-t border-line py-[var(--section)]">
             <div className="container mb-14 grid gap-4 sm:grid-cols-[minmax(0,5fr)_minmax(0,3fr)_minmax(0,4fr)]">
@@ -94,7 +102,7 @@ export default function Home() {
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   key={view.src}
-                  src={view.src}
+                  src={asset(view.src)}
                   alt={view.alt}
                   width={1024}
                   height={1024}
@@ -136,8 +144,8 @@ export default function Home() {
                   <circle cx="352" cy="262" r="8" />
                 </g>
                 <rect x="284" y="180" width="32" height="50" rx="4" fill="var(--accent)" />
-                <g fontFamily="var(--font-display)" fontSize="17" fill="var(--text)">
-                  <text x="326" y="204" fontWeight="650">The Orrin</text>
+                <g fontFamily="var(--font-ui)" fontSize="17" fill="var(--text)">
+                  <text x="326" y="204" fontWeight="600">The Orrin</text>
                   <text x="396" y="54">Station</text>
                   <text x="60" y="212">Market hall</text>
                   <text x="486" y="146">Park</text>
@@ -164,7 +172,7 @@ export default function Home() {
           <footer className="border-t border-line bg-surface py-12">
             <div className="container ui grid gap-6 text-[length:var(--text-sm)] md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
               <div>
-                <p className="text-[length:var(--text-lg)] font-bold">{TOWER.name}</p>
+                <p className="font-[family-name:var(--font-display)] text-[length:var(--text-xl)] font-light">{TOWER.name}</p>
                 <p className="mt-2 max-w-[44rem] text-muted">
                   The Orrin and Port Selwyn are fictional. Homes, prices and availability on this site are sample data. The
                   films and the interior and garden pictures are AI-generated visualisations, not photographs or footage of a real place.
@@ -178,6 +186,7 @@ export default function Home() {
             </div>
           </footer>
         </div>
+        </Suspense>
       </main>
     </>
   );
