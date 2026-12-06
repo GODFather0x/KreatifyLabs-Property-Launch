@@ -7,6 +7,7 @@ import Sound from "@/components/Sound";
 import RevealHeading from "@/components/RevealHeading";
 import Residences from "@/components/Residences";
 import { TOWER } from "@/lib/tower";
+import { asset } from "@/lib/site";
 
 const INCLUDED = [
   { term: "Ceilings", detail: "2.7 metres clear in every living room and bedroom." },
@@ -94,7 +95,7 @@ export default function Home() {
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   key={view.src}
-                  src={view.src}
+                  src={asset(view.src)}
                   alt={view.alt}
                   width={1024}
                   height={1024}

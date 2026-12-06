@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { ALL_UNITS, TOWER } from "@/lib/tower";
+import { asset } from "@/lib/site";
 
 const CLIPS = [
   { id: "approach", title: "", body: "", floors: "" },
@@ -107,8 +108,8 @@ export default function Journey() {
           <div key={clip.id} data-layer className="absolute inset-0" style={{ opacity: i === 0 ? 1 : 0 }}>
             <video
               className="h-full w-full object-cover"
-              data-src={`/film/${clip.id}`}
-              poster={`/film/${clip.id}.webp`}
+              data-src={asset(`/film/${clip.id}`)}
+              poster={asset(`/film/${clip.id}.webp`)}
               muted
               playsInline
               preload="none"

@@ -6,6 +6,7 @@ import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber"
 import { Environment, Lightformer, PerformanceMonitor, useGLTF } from "@react-three/drei";
 import { PLATE, TOWER, type Unit } from "@/lib/tower";
 import { scene as state, sceneVersion, subscribeScene } from "@/lib/sceneStore";
+import { asset } from "@/lib/site";
 
 /* Status colours for the homes on the open floor. Everything else in the model is one pale finish. */
 const C = {
@@ -43,10 +44,10 @@ const MODEL_GLASS = new THREE.MeshStandardMaterial({ color: "#7f8e8f", roughness
 const MODEL_CLEAR = new THREE.MeshStandardMaterial({ color: "#dfe7e7", roughness: 0.1, transparent: true, opacity: 0.35 });
 
 const MODELS = {
-  floorA: "/models/floor-a.glb",
-  floorB: "/models/floor-b.glb",
-  podium: "/models/podium.glb",
-  crown: "/models/crown.glb",
+  floorA: asset("/models/floor-a.glb"),
+  floorB: asset("/models/floor-b.glb"),
+  podium: asset("/models/podium.glb"),
+  crown: asset("/models/crown.glb"),
 } as const;
 
 /** Loads a Blender-built part and gives it the single pale finish of an architect's model. */

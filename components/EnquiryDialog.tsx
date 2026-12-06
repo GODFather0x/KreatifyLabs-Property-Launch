@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { enquirySchema, fieldErrors, type EnquiryFieldErrors, type EnquiryResponse } from "@/lib/enquiry";
 import { formatPrice, type Unit } from "@/lib/tower";
+import { BASE, STATIC_HOST } from "@/lib/site";
 
 type Phase =
   | { status: "idle" }
@@ -51,13 +52,23 @@ export default function EnquiryDialog({ unit, onClose }: Props) {
     setErrors({});
     setPhase({ status: "pending" });
     try {
-      const response = await fetch("/api/enquiries", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(parsed.data),
-        signal: AbortSignal.timeout(10_000),
-      });
-      const body = (await response.json()) as EnquiryResponse;
+      let body: EnquiryResponse;
+      if (STATIC_HOST) {
+        // Static hosting has no server, so the same answer the route handler gives is worked out here.
+        await new Promise((done) => setTimeout(done, 400));
+        body =
+          unit.status === "sold"
+            ? { ok: false, error: { code: "unit_sold", message: "That home has been sold. Choose another home." } }
+            : { ok: true, reference: `OR-${unit.id}-0001`, kind: unit.status === "reserved" ? "waiting-list" : "viewing" };
+      } else {
+        const response = await fetch(`${BASE}/api/enquiries`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(parsed.data),
+          signal: AbortSignal.timeout(10_000),
+        });
+        body = (await response.json()) as EnquiryResponse;
+      }
       if (body.ok) {
         setPhase({ status: "sent", reference: body.reference, kind: body.kind });
         return;

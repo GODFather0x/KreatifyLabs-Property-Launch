@@ -54,6 +54,14 @@ npm start
 
 No environment variables are needed.
 
+Static build for GitHub Pages:
+
+```bash
+npm run build:pages   # writes ./out, served from /KreatifyLabs-Property-Launch
+```
+
+The static build has no server, so the enquiry form works out its reference in the browser with the same rules as `POST /api/enquiries`.
+
 ## Project map
 
 | Path | Purpose |
