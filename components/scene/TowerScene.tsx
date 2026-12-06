@@ -28,12 +28,12 @@ const baseY = (floor: number) => (floor - 1) * FLOOR_H;
 function Studio({ shadows }: { shadows: boolean }) {
   return (
     <>
-      <hemisphereLight args={["#dcebf8", "#a79f8e", 0.85]} />
+      <hemisphereLight args={["#d6e6f6", "#9a917f", 0.55]} />
       {/* Low morning sun from the harbour side: warm on the faces it reaches, long soft shadows. */}
-      <directionalLight position={[52, 46, 38]} intensity={3.7} color="#fff0d8" castShadow={shadows} shadow-mapSize={[1024, 1024]} shadow-bias={-0.0004} shadow-normalBias={0.05}>
-        <orthographicCamera attach="shadow-camera" args={[-30, 30, 50, -10, 1, 260]} />
+      <directionalLight position={[90, 110, 70]} intensity={4.4} color="#fff0d8" castShadow={shadows} shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} shadow-normalBias={0.05}>
+        <orthographicCamera attach="shadow-camera" args={[-150, 150, 130, -90, 1, 420]} />
       </directionalLight>
-      <directionalLight position={[-30, 20, -20]} intensity={0.55} color="#cfe0f2" />
+      <directionalLight position={[-30, 20, -20]} intensity={0.3} color="#cfe0f2" />
     </>
   );
 }
@@ -224,69 +224,123 @@ function Tower({ detail, shadows }: { detail: boolean; shadows: boolean }) {
 
 const HAZE = "#dfe6ea";
 
-/* Fixed pseudo-random layout, worked out once, so the skyline is the same on every visit. */
-const SHORE_BLOCKS = (() => {
-  let seed = 41;
+/*
+  The district behind the quay: a grid of city blocks worked out once from a fixed seed, so it is the same on every
+  visit. Each block is a plinth with a few plain white buildings, some with planted roofs; a few blocks are parks.
+  Everything is drawn as five instanced meshes, so the whole neighbourhood costs five draw calls.
+*/
+type Box = { x: number; y: number; z: number; w: number; h: number; d: number };
+const DISTRICT = (() => {
+  let seed = 97;
   const next = () => {
     seed = (seed * 16807) % 2147483647;
     return seed / 2147483647;
   };
-  return Array.from({ length: 70 }, () => {
-    const h = 3 + next() * next() * 26;
-    return { x: -230 + next() * 460, z: -150 - next() * 90, w: 5 + next() * 9, d: 5 + next() * 9, h };
-  });
+  const plinths: Box[] = [];
+  const buildings: Box[] = [];
+  const roofs: Box[] = [];
+  const lawns: Box[] = [];
+  const trees: Box[] = [];
+  const CELL_X = 30;
+  const CELL_Z = 26;
+  const ROAD = 7;
+  for (let row = 0; row < 9; row++) {
+    for (let col = -8; col <= 8; col++) {
+      const cx = col * CELL_X + (row % 2 ? 4 : 0);
+      const cz = -34 - row * CELL_Z;
+      // Keep the street behind the tower open so the building reads against the sky from the water.
+      if (row === 0 && Math.abs(col) <= 0) continue;
+      const bw = CELL_X - ROAD;
+      const bd = CELL_Z - ROAD;
+      plinths.push({ x: cx, y: 0.1, z: cz, w: bw, h: 0.2, d: bd });
+      if (next() < 0.16) {
+        lawns.push({ x: cx, y: 0.24, z: cz, w: bw - 2, h: 0.08, d: bd - 2 });
+        for (let t = 0; t < 7; t++) trees.push({ x: cx + (next() - 0.5) * (bw - 5), y: 1.5, z: cz + (next() - 0.5) * (bd - 5), w: 2.2 + next(), h: 2.4 + next() * 1.4, d: 2.2 + next() });
+        continue;
+      }
+      const lots = next() < 0.3 ? 2 : 4;
+      for (let lot = 0; lot < lots; lot++) {
+        const lx = lots === 2 ? 0 : lot % 2 ? 0.25 : -0.25;
+        const lz = lots === 2 ? (lot ? 0.25 : -0.25) : lot < 2 ? -0.25 : 0.25;
+        const w = (lots === 2 ? bw - 4 : bw / 2 - 3) * (0.72 + next() * 0.28);
+        const d = (bd / 2 - 3) * (0.72 + next() * 0.28);
+        // Mostly low and mid-rise, a few taller slabs deeper in the city; nothing comes near the tower's height.
+        const tall = next() < 0.08 + row * 0.012;
+        const h = tall ? 16 + next() * 10 : 3 + next() * next() * 11;
+        const x = cx + lx * bw;
+        const z = cz + lz * bd;
+        buildings.push({ x, y: 0.2 + h / 2, z, w, h, d });
+        if (!tall && next() < 0.3) roofs.push({ x, y: 0.2 + h + 0.06, z, w: w - 1.2, h: 0.12, d: d - 1.2 });
+      }
+    }
+  }
+  // A line of trees along the promenade.
+  for (let x = -250; x <= 250; x += 9) {
+    if (Math.abs(x) < 16) continue;
+    trees.push({ x: x + next() * 2, y: 1.6, z: -15 + next(), w: 2.4, h: 2.8 + next(), d: 2.4 });
+  }
+  return { plinths, buildings, roofs, lawns, trees };
 })();
 
-/** The far shore: a low skyline of plain blocks that the haze turns into a silhouette. */
-function FarShore() {
+function Boxes({ items, color, roughness = 0.9, shadows, cast = true, round = false }: { items: Box[]; color: string; roughness?: number; shadows: boolean; cast?: boolean; round?: boolean }) {
   const mesh = useRef<THREE.InstancedMesh>(null);
-  const blocks = SHORE_BLOCKS;
   useEffect(() => {
     const target = mesh.current;
     if (!target) return;
     const m = new THREE.Matrix4();
-    blocks.forEach((block, i) => {
-      m.makeScale(block.w, block.h, block.d).setPosition(block.x, block.h / 2 - 0.4, block.z);
+    items.forEach((item, i) => {
+      m.makeScale(item.w, item.h, item.d).setPosition(item.x, item.y, item.z);
       target.setMatrixAt(i, m);
     });
     target.instanceMatrix.needsUpdate = true;
-  }, [blocks]);
+    wake();
+  }, [items]);
   return (
-    <instancedMesh ref={mesh} args={[undefined, undefined, blocks.length]} frustumCulled={false}>
-      <boxGeometry args={[1, 1, 1]} />
-      <meshStandardMaterial color="#b9c6cf" roughness={0.9} />
+    <instancedMesh ref={mesh} args={[undefined, undefined, items.length]} frustumCulled={false} castShadow={shadows && cast} receiveShadow={shadows}>
+      {round ? <icosahedronGeometry args={[0.5, 1]} /> : <boxGeometry args={[1, 1, 1]} />}
+      <meshStandardMaterial color={color} roughness={roughness} flatShading={round} />
     </instancedMesh>
   );
 }
 
-/** The quay the tower stands on, and the harbour running out to a hazed horizon. */
+/** The quay the tower stands on, the promenade, the city behind it and the harbour in front. */
 function Harbour({ shadows }: { shadows: boolean }) {
   return (
     <group>
-      <mesh position={[-18, -0.2, -2]} receiveShadow={shadows}>
-        <boxGeometry args={[110, 0.4, 20]} />
-        <meshStandardMaterial color="#ddd5c5" roughness={0.95} />
+      {/* City ground: streets are simply the gaps between the block plinths. */}
+      <mesh position={[0, -0.05, -150]} receiveShadow={shadows}>
+        <boxGeometry args={[640, 0.1, 280]} />
+        <meshStandardMaterial color="#b4b0a6" roughness={0.95} />
       </mesh>
-      <mesh position={[-18, -0.5, -2]}>
-        <boxGeometry args={[111.2, 0.3, 21.2]} />
-        <meshStandardMaterial color="#c9c0ae" roughness={0.95} />
+      {/* Promenade and quay edge. */}
+      <mesh position={[0, -0.02, -3]} receiveShadow={shadows}>
+        <boxGeometry args={[640, 0.24, 22]} />
+        <meshStandardMaterial color="#e9e2d2" roughness={0.95} />
       </mesh>
-      <mesh position={[0, -0.66, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[700, 64]} />
-        <meshStandardMaterial color="#6f9bb6" roughness={0.12} metalness={0.6} envMapIntensity={1.15} />
+      <mesh position={[0, -0.36, 8.4]}>
+        <boxGeometry args={[640, 0.5, 1.2]} />
+        <meshStandardMaterial color="#c8bfad" roughness={0.95} />
       </mesh>
-      <FarShore />
+      {/* The harbour. */}
+      <mesh position={[0, -0.6, 300]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[1600, 600]} />
+        <meshStandardMaterial color="#62b6cf" roughness={0.3} metalness={0.15} envMapIntensity={0.55} />
+      </mesh>
+      <Boxes items={DISTRICT.plinths} color="#d9d3c6" shadows={shadows} cast={false} />
+      <Boxes items={DISTRICT.buildings} color="#f6f3ec" roughness={0.85} shadows={shadows} />
+      <Boxes items={DISTRICT.roofs} color="#8fc46f" shadows={shadows} cast={false} />
+      <Boxes items={DISTRICT.lawns} color="#9ccc7a" shadows={shadows} cast={false} />
+      <Boxes items={DISTRICT.trees} color="#6fae5a" shadows={shadows} round />
     </group>
   );
 }
 
-/** A bank of sea mist along the far water and a thin veil behind the crown: a handful of still sprites, one draw call. */
+/** A thin veil of haze over the far city: a few still sprites, one draw call. */
 function Mist() {
   return (
-    <Clouds material={THREE.MeshBasicMaterial} texture={asset("/textures/cloud.png")} limit={40} frustumCulled={false}>
-      <Cloud seed={3} segments={14} bounds={[190, 3, 16]} volume={24} smallestVolume={0.6} color="#ffffff" opacity={0.9} fade={400} speed={0} growth={0} position={[0, 4, -118]} />
-      <Cloud seed={11} segments={8} bounds={[120, 2, 10]} volume={14} smallestVolume={0.6} color="#fbf8f1" opacity={0.65} fade={300} speed={0} growth={0} position={[-30, 2.5, -62]} />
-      <Cloud seed={24} segments={6} bounds={[90, 6, 12]} volume={22} smallestVolume={0.6} color="#ffffff" opacity={0.5} fade={400} speed={0} growth={0} position={[30, 44, -150]} />
+    <Clouds material={THREE.MeshBasicMaterial} texture={asset("/textures/cloud.png")} limit={24} frustumCulled={false}>
+      <Cloud seed={3} segments={12} bounds={[260, 4, 20]} volume={34} smallestVolume={0.6} color="#ffffff" opacity={0.55} fade={500} speed={0} growth={0} position={[0, 14, -250]} />
+      <Cloud seed={24} segments={6} bounds={[120, 6, 12]} volume={24} smallestVolume={0.6} color="#ffffff" opacity={0.4} fade={500} speed={0} growth={0} position={[60, 58, -260]} />
     </Clouds>
   );
 }
@@ -303,26 +357,26 @@ Object.values(MODELS).forEach((url) => useGLTF.preload(url, false));
 
 /* ---------- Camera ---------- */
 
-const START: [number, number, number] = [36, 15, 60];
+const START: [number, number, number] = [64, 58, 86];
 
 /*
   The story is one camera move in four holds: the whole building from across the water, the arcade at quay level,
   the homes halfway up, then the crown. Scroll position picks the point on the path; the camera eases to it.
 */
 const PATH_WIDE = {
-  pos: new THREE.CatmullRomCurve3([new THREE.Vector3(36, 15, 60), new THREE.Vector3(17, 2.6, 21), new THREE.Vector3(14.5, 19, 17), new THREE.Vector3(11, 38.5, 15.5)], false, "catmullrom", 0.4),
-  look: new THREE.CatmullRomCurve3([new THREE.Vector3(0, 16.5, 0), new THREE.Vector3(0, 2.6, 0), new THREE.Vector3(0, 17.5, 0), new THREE.Vector3(0, 34.2, 0)], false, "catmullrom", 0.4),
+  pos: new THREE.CatmullRomCurve3([new THREE.Vector3(64, 58, 86), new THREE.Vector3(19, 2.6, 23), new THREE.Vector3(14.5, 19, 17), new THREE.Vector3(11, 38.5, 15.5)], false, "catmullrom", 0.4),
+  look: new THREE.CatmullRomCurve3([new THREE.Vector3(-4, 12, -22), new THREE.Vector3(0, 2.6, 0), new THREE.Vector3(0, 17.5, 0), new THREE.Vector3(0, 34.2, 0)], false, "catmullrom", 0.4),
 };
 const PATH_NARROW = {
-  pos: new THREE.CatmullRomCurve3([new THREE.Vector3(34, 17, 96), new THREE.Vector3(19, 3, 27), new THREE.Vector3(17, 19, 22), new THREE.Vector3(13, 39, 19)], false, "catmullrom", 0.4),
-  look: new THREE.CatmullRomCurve3([new THREE.Vector3(0, 17, 0), new THREE.Vector3(0, 2, 0), new THREE.Vector3(0, 16.5, 0), new THREE.Vector3(0, 33.6, 0)], false, "catmullrom", 0.4),
+  pos: new THREE.CatmullRomCurve3([new THREE.Vector3(58, 76, 118), new THREE.Vector3(19, 3, 27), new THREE.Vector3(17, 19, 22), new THREE.Vector3(13, 39, 19)], false, "catmullrom", 0.4),
+  look: new THREE.CatmullRomCurve3([new THREE.Vector3(0, 12, -14), new THREE.Vector3(0, 2, 0), new THREE.Vector3(0, 16.5, 0), new THREE.Vector3(0, 33.6, 0)], false, "catmullrom", 0.4),
 };
 const smooth = (t: number) => t * t * (3 - 2 * t);
 
 function Rig() {
   const { camera, size } = useThree();
   const pos = useRef(new THREE.Vector3(...START));
-  const look = useRef(new THREE.Vector3(0, 16.5, 0));
+  const look = useRef(new THREE.Vector3(-4, 12, -22));
   const offset = useRef({ x: 0, y: 0 });
   const a = useMemo(() => new THREE.Vector3(), []);
   const b = useMemo(() => new THREE.Vector3(), []);
@@ -432,7 +486,8 @@ export default function TowerScene({ onGiveUp }: { onGiveUp: () => void }) {
   // Start modest: one device pixel per CSS pixel on phones, a little more on desktops. Shadows only on capable desktops.
   const [dpr, setDpr] = useState(() => Math.min(window.devicePixelRatio, coarse ? 1 : 1.5));
   const [detail, setDetail] = useState(true);
-  const [shadows, setShadows] = useState(() => !coarse && (navigator.hardwareConcurrency ?? 4) >= 8);
+  // Shadows carry the model look. They are cheap here because the whole district is a handful of draw calls.
+  const [shadows, setShadows] = useState(() => !coarse);
   const onSlow = useMemo(
     () => (level: 1 | 2) => {
       if (level === 1) {
@@ -460,7 +515,7 @@ export default function TowerScene({ onGiveUp }: { onGiveUp: () => void }) {
       <Pulse onSlow={onSlow} />
       <Rig />
       <Studio shadows={shadows} />
-      <fog attach="fog" args={[HAZE, 120, 420]} />
+      <fog attach="fog" args={[HAZE, 240, 760]} />
       {/* What the glass and the water reflect: a clear morning sky, a bright band at the horizon, a warm sun. */}
       <Environment resolution={64} frames={1}>
         <color attach="background" args={["#9cc0e2"]} />

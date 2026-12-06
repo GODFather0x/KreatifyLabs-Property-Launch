@@ -251,7 +251,7 @@ html[data-stage="after"] .story-poster {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(90deg, rgb(243 240 233 / 0.78) 0%, rgb(243 240 233 / 0.42) 30%, rgb(243 240 233 / 0) 54%);
+  background: linear-gradient(90deg, rgb(243 240 233 / 0.74) 0%, rgb(243 240 233 / 0.4) 26%, rgb(243 240 233 / 0) 46%);
 }
 @media (max-width: 899px) {
   .story-veil {
