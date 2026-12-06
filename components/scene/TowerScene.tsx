@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import * as THREE from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { Cloud, Clouds, Environment, Lightformer, useGLTF } from "@react-three/drei";
 import { PLATE, TOWER, type Unit } from "@/lib/tower";
@@ -146,6 +147,87 @@ function OpenFloor() {
   );
 }
 
+type FacadePart = { kind: "white" | "glass" | "clear"; geometry: THREE.BufferGeometry };
+
+/**
+ * Turns one Blender-built floor into at most three merged meshes, one per finish. Thirty floors of mullions, balconies
+ * and balustrades then draw as a few instanced meshes in place of hundreds of separate ones, which is what makes
+ * the fine detail affordable on integrated graphics.
+ */
+function useFacadeParts(model: THREE.Object3D): FacadePart[] {
+  return useMemo(() => {
+    const buckets: Record<FacadePart["kind"], THREE.BufferGeometry[]> = { white: [], glass: [], clear: [] };
+    model.updateMatrixWorld(true);
+    model.traverse((node) => {
+      const mesh = node as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      const kind = mesh.material === MODEL_CLEAR ? "clear" : mesh.material === MODEL_GLASS ? "glass" : "white";
+      const geometry = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone();
+      Object.keys(geometry.attributes).forEach((name) => {
+        if (name !== "position" && name !== "normal") geometry.deleteAttribute(name);
+      });
+      if (!geometry.getAttribute("normal")) geometry.computeVertexNormals();
+      geometry.applyMatrix4(mesh.matrixWorld);
+      buckets[kind].push(geometry);
+    });
+    return (Object.keys(buckets) as FacadePart["kind"][])
+      .filter((kind) => buckets[kind].length > 0)
+      .map((kind) => ({ kind, geometry: mergeGeometries(buckets[kind], false) }));
+  }, [model]);
+}
+
+const FACADE_MATERIAL = { white: MODEL_WHITE, glass: MODEL_GLASS, clear: MODEL_CLEAR } as const;
+
+/** Every floor that uses one facade design, drawn as instances that ride with their floor when the tower opens. */
+function FacadeInstances({
+  parts,
+  indices,
+  floors,
+  glass,
+  shadows,
+}: {
+  parts: FacadePart[];
+  indices: number[];
+  floors: React.RefObject<(THREE.Group | null)[]>;
+  glass: React.RefObject<(THREE.Mesh | null)[]>;
+  shadows: boolean;
+}) {
+  const meshes = useRef<(THREE.InstancedMesh | null)[]>([]);
+  const matrix = useMemo(() => new THREE.Matrix4(), []);
+  useFrame(() => {
+    indices.forEach((floorIndex, k) => {
+      const group = floors.current[floorIndex];
+      const shown = glass.current[floorIndex]?.visible ?? true;
+      const y = group ? group.position.y : baseY(HOME_FLOORS[floorIndex]);
+      if (shown) matrix.makeTranslation(0, y, 0);
+      else matrix.makeScale(0, 0, 0);
+      meshes.current.forEach((mesh) => mesh?.setMatrixAt(k, matrix));
+    });
+    meshes.current.forEach((mesh) => {
+      if (mesh) mesh.instanceMatrix.needsUpdate = true;
+    });
+  });
+  return (
+    <>
+      {parts.map((part, i) => (
+        <instancedMesh
+          key={part.kind}
+          ref={(node) => {
+            meshes.current[i] = node;
+          }}
+          args={[part.geometry, FACADE_MATERIAL[part.kind], indices.length]}
+          frustumCulled={false}
+          castShadow={shadows && part.kind === "white"}
+          receiveShadow={shadows}
+        />
+      ))}
+    </>
+  );
+}
+
+const FLOORS_A = HOME_FLOORS.map((n, i) => (n % 2 === 0 ? i : -1)).filter((i) => i >= 0);
+const FLOORS_B = HOME_FLOORS.map((n, i) => (n % 2 === 0 ? -1 : i)).filter((i) => i >= 0);
+
 function Tower({ detail, shadows }: { detail: boolean; shadows: boolean }) {
   const floors = useRef<(THREE.Group | null)[]>([]);
   const glass = useRef<(THREE.Mesh | null)[]>([]);
@@ -157,7 +239,8 @@ function Tower({ detail, shadows }: { detail: boolean; shadows: boolean }) {
   const floorB = useModel(MODELS.floorB, shadows);
   const podium = useModel(MODELS.podium, shadows);
   const crownModel = useModel(MODELS.crown, shadows);
-  const facades = useMemo(() => HOME_FLOORS.map((n) => (n % 2 === 0 ? floorA : floorB).clone()), [floorA, floorB]);
+  const partsA = useFacadeParts(floorA);
+  const partsB = useFacadeParts(floorB);
 
   useEffect(
     () => () => {
@@ -178,8 +261,6 @@ function Tower({ detail, shadows }: { detail: boolean; shadows: boolean }) {
         const target = picker && n === state.floor ? 0.001 : 1;
         pane.scale.y = THREE.MathUtils.damp(pane.scale.y, target, 9, dt);
         pane.visible = pane.scale.y > 0.02;
-        const facade = group.children[2];
-        if (facade) facade.visible = pane.visible;
       }
     });
     if (crown.current) crown.current.position.y = THREE.MathUtils.damp(crown.current.position.y, baseY(34) + (picker ? LIFT : 0), 6.5, dt);
@@ -207,10 +288,15 @@ function Tower({ detail, shadows }: { detail: boolean; shadows: boolean }) {
             position={[0, 0.14 + (FLOOR_H - 0.14) / 2, 0]}
             castShadow={shadows}
           />
-          {detail ? <primitive object={facades[i]} /> : null}
         </group>
       ))}
 
+      {detail ? (
+        <>
+          <FacadeInstances parts={partsA} indices={FLOORS_A} floors={floors} glass={glass} shadows={shadows} />
+          <FacadeInstances parts={partsB} indices={FLOORS_B} floors={floors} glass={glass} shadows={shadows} />
+        </>
+      ) : null}
       <OpenFloor />
 
       <group ref={crown} position={[0, baseY(34), 0]}>
@@ -520,13 +606,15 @@ function lightGraphics(): boolean {
 export default function TowerScene({ onGiveUp }: { onGiveUp: () => void }) {
   const [coarse] = useState(() => window.matchMedia("(pointer: coarse)").matches);
   const [light] = useState(lightGraphics);
-  // Light setting: one device pixel per CSS pixel, no smoothing pass, plain floors. Full setting adds the fine detail.
+  // Light setting: one device pixel per CSS pixel and no smoothing pass. The facade detail is instanced, so both keep it.
   const [dpr, setDpr] = useState(() => (light || coarse ? 1 : Math.min(window.devicePixelRatio, 1.5)));
-  const [detail, setDetail] = useState(() => !light);
+  const [detail, setDetail] = useState(true);
   // Shadows carry the model look. They are drawn once and kept, so they cost almost nothing per frame.
   const [shadows, setShadows] = useState(true);
   const onSlow = useMemo(
     () => (level: 1 | 2) => {
+      // ?force3d is the test switch: it keeps full quality so the scene can be checked on a software renderer.
+      if (/[?&]force3d\b/.test(window.location.search)) return;
       if (level === 1) {
         setDpr(light ? 0.8 : 1);
         setDetail(false);
