@@ -1,5 +1,6 @@
-:HL["/KreatifyLabs-Property-Launch/_next/static/chunks/2awuicrk9_dbx.css","style"]
-:HL["/KreatifyLabs-Property-Launch/film/approach.webp","image",{"fetchPriority":"high"}]
+:HL["/KreatifyLabs-Property-Launch/_next/static/chunks/2zwrjb6_7ub_c.css","style"]
+:HL["/KreatifyLabs-Property-Launch/poster/quay-wide.webp","image",{"fetchPriority":"high","media":"(min-width: 900px)"}]
+:HL["/KreatifyLabs-Property-Launch/poster/quay-tall.webp","image",{"fetchPriority":"high","media":"(max-width: 899px)"}]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"7G-sbA0Alcs6eDNr2Se7d","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"UVf-yupRJmnRAuUsiklSm","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
