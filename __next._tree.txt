@@ -3,4 +3,4 @@
 :HL["/KreatifyLabs-Property-Launch/poster/quay-wide.webp","image",{"fetchPriority":"high","media":"(min-width: 900px)"}]
 :HL["/KreatifyLabs-Property-Launch/poster/quay-tall.webp","image",{"fetchPriority":"high","media":"(max-width: 899px)"}]
 1:[["children",{"s":"__PAGE__","h":160}]]
-0:{"b":"I6jILNrs5HrBo1M9wp8Yw","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"T81Zdb2AcXYMzGEjIE07m","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
