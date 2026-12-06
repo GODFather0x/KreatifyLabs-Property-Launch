@@ -390,8 +390,9 @@ function Pulse({ onSlow }: { onSlow: (level: 1 | 2) => void }) {
       if (state.active && !document.hidden && now < moving.until) {
         if (last) {
           const dt = now - last;
-          // Count frames slower than about 14 a second while the scene is moving.
-          slow = dt > 70 ? slow + 1 : Math.max(0, slow - 0.25);
+          // Count frames slower than about 14 a second while the scene is moving. Gaps of half a second or more are
+          // the browser pausing a covered or background window, not a slow machine, so they are left out.
+          if (dt < 500) slow = dt > 70 ? slow + 1 : Math.max(0, slow - 0.25);
           if (slow > 10 && level < 2) {
             level += 1;
             slow = 0;
