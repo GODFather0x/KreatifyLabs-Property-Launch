@@ -43,13 +43,14 @@ export function sceneVersion(): number {
 }
 
 /** When the scene last had a reason to draw. Scroll, picker changes and a moving camera push it forward. */
-export const moving = { until: 0 };
+export const moving = { until: 0, shadowsUntil: 0 };
 export function wake(ms = 1200): void {
   if (typeof performance !== "undefined") moving.until = Math.max(moving.until, performance.now() + ms);
 }
 
 export function touchScene(): void {
   wake(1800);
+  if (typeof performance !== "undefined") moving.shadowsUntil = performance.now() + 1800;
   version += 1;
   listeners.forEach((listener) => listener());
 }

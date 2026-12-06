@@ -282,7 +282,7 @@ const DISTRICT = (() => {
   return { plinths, buildings, roofs, lawns, trees };
 })();
 
-function Boxes({ items, color, roughness = 0.9, shadows, cast = true, round = false }: { items: Box[]; color: string; roughness?: number; shadows: boolean; cast?: boolean; round?: boolean }) {
+function Boxes({ items, color, shadows, cast = true, round = false }: { items: Box[]; color: string; shadows: boolean; cast?: boolean; round?: boolean }) {
   const mesh = useRef<THREE.InstancedMesh>(null);
   useEffect(() => {
     const target = mesh.current;
@@ -298,7 +298,7 @@ function Boxes({ items, color, roughness = 0.9, shadows, cast = true, round = fa
   return (
     <instancedMesh ref={mesh} args={[undefined, undefined, items.length]} frustumCulled={false} castShadow={shadows && cast} receiveShadow={shadows}>
       {round ? <icosahedronGeometry args={[0.5, 1]} /> : <boxGeometry args={[1, 1, 1]} />}
-      <meshStandardMaterial color={color} roughness={roughness} flatShading={round} />
+      <meshLambertMaterial color={color} flatShading={round} />
     </instancedMesh>
   );
 }
@@ -310,16 +310,16 @@ function Harbour({ shadows }: { shadows: boolean }) {
       {/* City ground: streets are simply the gaps between the block plinths. */}
       <mesh position={[0, -0.05, -150]} receiveShadow={shadows}>
         <boxGeometry args={[640, 0.1, 280]} />
-        <meshStandardMaterial color="#b4b0a6" roughness={0.95} />
+        <meshLambertMaterial color="#b4b0a6" />
       </mesh>
       {/* Promenade and quay edge. */}
       <mesh position={[0, -0.02, -3]} receiveShadow={shadows}>
         <boxGeometry args={[640, 0.24, 22]} />
-        <meshStandardMaterial color="#e9e2d2" roughness={0.95} />
+        <meshLambertMaterial color="#e9e2d2" />
       </mesh>
       <mesh position={[0, -0.36, 8.4]}>
         <boxGeometry args={[640, 0.5, 1.2]} />
-        <meshStandardMaterial color="#c8bfad" roughness={0.95} />
+        <meshLambertMaterial color="#c8bfad" />
       </mesh>
       {/* The harbour. */}
       <mesh position={[0, -0.6, 300]} rotation={[-Math.PI / 2, 0, 0]}>
@@ -327,7 +327,7 @@ function Harbour({ shadows }: { shadows: boolean }) {
         <meshStandardMaterial color="#62b6cf" roughness={0.3} metalness={0.15} envMapIntensity={0.55} />
       </mesh>
       <Boxes items={DISTRICT.plinths} color="#d9d3c6" shadows={shadows} cast={false} />
-      <Boxes items={DISTRICT.buildings} color="#f6f3ec" roughness={0.85} shadows={shadows} />
+      <Boxes items={DISTRICT.buildings} color="#f6f3ec" shadows={shadows} />
       <Boxes items={DISTRICT.roofs} color="#8fc46f" shadows={shadows} cast={false} />
       <Boxes items={DISTRICT.lawns} color="#9ccc7a" shadows={shadows} cast={false} />
       <Boxes items={DISTRICT.trees} color="#6fae5a" shadows={shadows} round />
@@ -350,6 +350,27 @@ function Ready() {
   useEffect(() => {
     document.documentElement.classList.add("scene-on");
   }, []);
+  return null;
+}
+
+/**
+ * Shadows are drawn once and kept, because nothing in the city moves. They are redrawn only while the picker is
+ * lifting floors apart, and once whenever the quality level changes.
+ */
+function ShadowBake({ token }: { token: string }) {
+  const pending = useRef("");
+  useEffect(() => {
+    wake();
+  }, [token]);
+  useFrame((three) => {
+    const map = three.gl.shadowMap;
+    const lifting = state.mode === "picker" && performance.now() < moving.shadowsUntil;
+    if (pending.current !== token || lifting) {
+      pending.current = token;
+      map.autoUpdate = false;
+      map.needsUpdate = true;
+    }
+  });
   return null;
 }
 
@@ -446,11 +467,13 @@ function Pulse({ onSlow }: { onSlow: (level: 1 | 2) => void }) {
           const dt = now - last;
           // Count frames slower than about 14 a second while the scene is moving. Gaps of half a second or more are
           // the browser pausing a covered or background window, not a slow machine, so they are left out.
-          if (dt < 500) slow = dt > 70 ? slow + 1 : Math.max(0, slow - 0.25);
-          if (slow > 10 && level < 2) {
-            level += 1;
-            slow = 0;
-            onSlow(level as 1 | 2);
+          if (dt < 500) {
+            slow = dt > (level === 0 ? 70 : 140) ? slow + 1 : Math.max(0, slow - 0.25);
+            if (slow > (level === 0 ? 8 : 16) && level < 2) {
+              level += 1;
+              slow = 0;
+              onSlow(level as 1 | 2);
+            }
           }
         }
         last = now;
@@ -481,24 +504,38 @@ function Pulse({ onSlow }: { onSlow: (level: 1 | 2) => void }) {
   return null;
 }
 
+/** Integrated and older graphics start on the light setting; everything else starts on the full one. */
+function lightGraphics(): boolean {
+  try {
+    const gl = document.createElement("canvas").getContext("webgl2");
+    const info = gl?.getExtension("WEBGL_debug_renderer_info");
+    const renderer = gl && info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "";
+    const weak = /Intel\(R\) (U?HD|HD) Graphics|Mali-[GT]\d|Adreno \(TM\) [3-5]\d\d|PowerVR|swiftshader/i.test(renderer);
+    return weak || (navigator.hardwareConcurrency ?? 4) <= 4;
+  } catch {
+    return true;
+  }
+}
+
 export default function TowerScene({ onGiveUp }: { onGiveUp: () => void }) {
   const [coarse] = useState(() => window.matchMedia("(pointer: coarse)").matches);
-  // Start modest: one device pixel per CSS pixel on phones, a little more on desktops. Shadows only on capable desktops.
-  const [dpr, setDpr] = useState(() => Math.min(window.devicePixelRatio, coarse ? 1 : 1.5));
-  const [detail, setDetail] = useState(true);
-  // Shadows carry the model look. They are cheap here because the whole district is a handful of draw calls.
-  const [shadows, setShadows] = useState(() => !coarse);
+  const [light] = useState(lightGraphics);
+  // Light setting: one device pixel per CSS pixel, no smoothing pass, plain floors. Full setting adds the fine detail.
+  const [dpr, setDpr] = useState(() => (light || coarse ? 1 : Math.min(window.devicePixelRatio, 1.5)));
+  const [detail, setDetail] = useState(() => !light);
+  // Shadows carry the model look. They are drawn once and kept, so they cost almost nothing per frame.
+  const [shadows, setShadows] = useState(true);
   const onSlow = useMemo(
     () => (level: 1 | 2) => {
       if (level === 1) {
-        setDpr(1);
+        setDpr(light ? 0.8 : 1);
         setDetail(false);
-        setShadows(false);
+        if (light) setShadows(false);
       } else {
         onGiveUp();
       }
     },
-    [onGiveUp],
+    [onGiveUp, light],
   );
 
   return (
@@ -506,13 +543,14 @@ export default function TowerScene({ onGiveUp }: { onGiveUp: () => void }) {
       frameloop="demand"
       shadows={shadows}
       dpr={dpr}
-      gl={{ antialias: !coarse, alpha: true, powerPreference: "high-performance", failIfMajorPerformanceCaveat: false }}
+      gl={{ antialias: !coarse && !light, alpha: true, powerPreference: "high-performance", failIfMajorPerformanceCaveat: false }}
       camera={{ fov: 32, near: 0.5, far: 900, position: START }}
       eventSource={document.body}
       eventPrefix="client"
       aria-hidden="true"
     >
       <Pulse onSlow={onSlow} />
+      <ShadowBake token={`${shadows}-${detail}-${dpr}`} />
       <Rig />
       <Studio shadows={shadows} />
       <fog attach="fog" args={[HAZE, 240, 760]} />
