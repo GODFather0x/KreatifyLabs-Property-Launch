@@ -42,7 +42,7 @@ function Studio({ shadows }: { shadows: boolean }) {
 /* ---------- Tower ---------- */
 
 const MODEL_WHITE = new THREE.MeshStandardMaterial({ color: "#f1ece2", roughness: 0.78 });
-const MODEL_GLASS = new THREE.MeshStandardMaterial({ color: "#6f93ad", roughness: 0.06, metalness: 0.9, envMapIntensity: 1.35 });
+const MODEL_GLASS = new THREE.MeshStandardMaterial({ color: "#7391a8", roughness: 0.07, metalness: 0.92, envMapIntensity: 1.15 });
 const MODEL_CLEAR = new THREE.MeshStandardMaterial({ color: "#e6eef2", roughness: 0.1, transparent: true, opacity: 0.32 });
 
 const MODELS = {
@@ -540,6 +540,41 @@ function Mist() {
   );
 }
 
+/**
+ * The sky the glass and the water reflect: deep blue overhead, paler toward a bright horizon, and the muted
+ * tone of the city and the harbour below it. A gradient here is what stops the glass reading as flat paint.
+ */
+function SkyDome() {
+  const texture = useMemo(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 4;
+    canvas.height = 256;
+    const ctx = canvas.getContext("2d");
+    if (ctx) {
+      // Canvas y runs top to bottom, the same way the dome runs zenith to nadir.
+      const g = ctx.createLinearGradient(0, 0, 0, 256);
+      g.addColorStop(0, "#3f7fc4");
+      g.addColorStop(0.3, "#7fb0de");
+      g.addColorStop(0.46, "#cfe2f1");
+      g.addColorStop(0.5, "#f6f1e6");
+      g.addColorStop(0.54, "#b9c8c9");
+      g.addColorStop(1, "#6f9fae");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 4, 256);
+    }
+    const map = new THREE.CanvasTexture(canvas);
+    map.colorSpace = THREE.SRGBColorSpace;
+    return map;
+  }, []);
+  useEffect(() => () => texture.dispose(), [texture]);
+  return (
+    <mesh scale={50}>
+      <sphereGeometry args={[1, 24, 16]} />
+      <meshBasicMaterial map={texture} side={THREE.BackSide} toneMapped={false} />
+    </mesh>
+  );
+}
+
 /** Mounts only after every model has loaded, then lets the page fade the poster out. */
 function Ready() {
   useEffect(() => {
@@ -584,7 +619,7 @@ const PATH_WIDE = {
   look: new THREE.CatmullRomCurve3([new THREE.Vector3(-4, 12, -22), new THREE.Vector3(0, 2.6, 0), new THREE.Vector3(0, 17.5, 0), new THREE.Vector3(0, 34.2, 0)], false, "catmullrom", 0.4),
 };
 const PATH_NARROW = {
-  pos: new THREE.CatmullRomCurve3([new THREE.Vector3(58, 76, 118), new THREE.Vector3(19, 3, 27), new THREE.Vector3(17, 19, 22), new THREE.Vector3(13, 39, 19)], false, "catmullrom", 0.4),
+  pos: new THREE.CatmullRomCurve3([new THREE.Vector3(58, 76, 118), new THREE.Vector3(19, 3, 27), new THREE.Vector3(24, 20, 31), new THREE.Vector3(15, 39.5, 22)], false, "catmullrom", 0.4),
   look: new THREE.CatmullRomCurve3([new THREE.Vector3(0, 12, -14), new THREE.Vector3(0, 2, 0), new THREE.Vector3(0, 16.5, 0), new THREE.Vector3(0, 33.6, 0)], false, "catmullrom", 0.4),
 };
 const smooth = (t: number) => t * t * (3 - 2 * t);
@@ -617,7 +652,8 @@ function Rig() {
       const t = (Math.floor(scaled) + smooth(scaled % 1)) / 3;
       path.pos.getPoint(t, a);
       path.look.getPoint(t, b);
-      ox = wide ? 0.17 : 0;
+      // The opening frame carries the largest headline, so the tower starts further right and settles as the story begins.
+      ox = wide ? 0.17 + 0.11 * (1 - smooth(Math.min(1, scaled))) : 0;
       // On a phone the words sit low, so the building is framed in the upper part of the screen.
       oy = wide ? 0 : -0.13;
     }
@@ -752,8 +788,8 @@ export default function TowerScene({ onGiveUp }: { onGiveUp: () => void }) {
       <Studio shadows={shadows} />
       <fog attach="fog" args={[HAZE, 240, 760]} />
       {/* What the glass and the water reflect: a clear morning sky, a bright band at the horizon, a warm sun. */}
-      <Environment resolution={64} frames={1}>
-        <color attach="background" args={["#9cc0e2"]} />
+      <Environment resolution={128} frames={1}>
+        <SkyDome />
         <Lightformer form="rect" intensity={1.6} color="#f4f1ea" position={[0, -1, -12]} scale={[60, 6, 1]} />
         <Lightformer form="circle" intensity={6} color="#fff0d6" position={[10, 7, 8]} scale={[5, 5, 1]} />
         <Lightformer form="rect" intensity={0.9} color="#dbe9f5" position={[-10, 6, 4]} scale={[14, 10, 1]} />
